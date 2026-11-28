@@ -112,3 +112,17 @@ model Category {
   @@map("categories")
 }
 
+model Inspiration {
+  id        Int      @id @default(autoincrement())
+  url       String   @db.VarChar(2048)
+  title     String   @db.VarChar(200)
+  source    String   @db.VarChar(200) // 채널명 또는 사이트명
+  image     String?  @db.VarChar(2048) // 글의 대표 이미지. 유튜브는 저장하지 않고 주소에서 계산
+  line      String   @db.VarChar(300) // 가져간 한 줄
+  note      String   @db.Text // 소감, 빈 문자열 허용
+  tags      String?  @db.Text // JSON array stringified (Post.tags 와 같은 방식)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("inspirations")
+}

@@ -45,3 +45,16 @@ export function getClientIp(request: Request): string {
   return '0.0.0.0'
 }
 
+
+// 관리자 Bearer 토큰 검사. 통과하면 null, 실패하면 그대로 반환할 Response.
+export function requireAdmin(request: Request): Response | null {
+  const authHeader = request.headers.get('authorization')
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return Response.json({ message: '인증이 필요합니다' }, { status: 401 })
+  }
+  const payload = verifyToken(authHeader.substring(7))
+  if (!payload || payload.role !== 'ADMIN') {
+    return Response.json({ message: '권한이 없습니다' }, { status: 403 })
+  }
+  return null
+}
