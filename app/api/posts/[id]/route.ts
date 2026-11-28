@@ -82,7 +82,7 @@ export async function GET(
       tags: post.tags ? JSON.parse(post.tags) : [],
       author: {
         id: post.author.id,
-        email: post.author.email,
+        email: '', // 공개 응답에는 이메일을 싣지 않는다
         name: post.author.name,
         role: post.author.role,
       },

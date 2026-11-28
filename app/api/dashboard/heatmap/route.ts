@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/auth'
 import type { HeatmapResponse, HeatmapDay, HeatmapLevel } from '@/types'
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000
@@ -27,7 +28,8 @@ function getCurrentKSTYear(): number {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const isAdmin = searchParams.get('admin') === 'true'
+    // admin=true는 관리자 토큰이 함께 올 때만 인정한다
+    const isAdmin = searchParams.get('admin') === 'true' && !requireAdmin(request)
     const yearParam = searchParams.get('year')
     const currentYear = getCurrentKSTYear()
     const year = yearParam ? parseInt(yearParam, 10) : currentYear

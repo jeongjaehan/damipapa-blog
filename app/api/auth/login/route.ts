@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     const { email, password } = await request.json()
 
     // 유효성 검사
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return NextResponse.json(
         { message: '이메일과 비밀번호는 필수입니다' },
         { status: 400 }
