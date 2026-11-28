@@ -1,0 +1,35 @@
+# 사이트가 죽었는지 30분마다 밖에서 확인하고, 죽었으면 Issue를 연다 (GitHub가 메일로 알림).
+# 공개 저장소라 서버 내부 정보는 여기서 다루지 않는다. 원인 분석은 scripts/health-report.sh로 한다.
+name: uptime
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check site
+        id: check
+        run: |
+          # 일시적 네트워크 문제로 오탐하지 않도록 3번 시도
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://damipapa.com || true)
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 1
+      - name: open issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          # 이미 열린 장애 Issue가 있으면 댓글만 단다
+          n=$(gh issue list --state open --search 'in:title "damipapa.com down"' --json number -q '.[0].number')
+          msg="HTTP ${CODE:-no response} at $(date -u +%FT%TZ)"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$msg"; else gh issue create --title "damipapa.com down" --body "$msg"; fi
