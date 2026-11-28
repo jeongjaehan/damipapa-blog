@@ -10,6 +10,8 @@ export function middleware(request: NextRequest) {
   response.headers.set('X-Frame-Options', 'DENY')
   response.headers.set('X-XSS-Protection', '1; mode=block')
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  // 서브도메인 구성을 모르므로 includeSubDomains는 넣지 않는다
+  response.headers.set('Strict-Transport-Security', 'max-age=31536000')
   response.headers.set(
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=()'

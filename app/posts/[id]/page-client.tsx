@@ -1,93 +1,33 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { getPost } from '@/services/api'
 import { PostDetail as PostDetailType } from '@/types'
 import PostDetail from '@/components/post/PostDetail'
 import Loading from '@/components/common/Loading'
 import { trackPostView } from '@/lib/gtag'
 
-export default function PostPageClient({ postId }: { postId: string }) {
+// initialPost: 서버가 렌더링한 공개 글. 없으면(비공개·없는 글) 브라우저에서 불러온다.
+export default function PostPageClient({ postId, initialPost }: { postId: string; initialPost?: PostDetailType }) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const [post, setPost] = useState<PostDetailType | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [post, setPost] = useState<PostDetailType | null>(initialPost ?? null)
 
   useEffect(() => {
-    const loadPost = async () => {
-      try {
-        const data = await getPost(parseInt(postId))
+    // ponytail: 서버에서 이미 그린 글도 한 번 더 조회한다. 조회수 집계가 이 API에 묶여 있고,
+    // 봇은 JS를 실행하지 않아 집계에서 빠지는 효과도 있다. 중복 조회가 부담되면 조회수 전용 POST로 분리.
+    getPost(parseInt(postId))
+      .then((data) => {
         setPost(data)
-        
-        // 게시글 조회 추적
         trackPostView(postId, data.title)
-        
-        // 동적으로 메타데이터 업데이트
-        updatePageMetadata(data)
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error('포스트 로딩 실패:', error)
-        router.push('/')
-      } finally {
-        setLoading(false)
-      }
-    }
+        if (!initialPost) router.push('/')
+      })
+  }, [postId, router, initialPost])
 
-    if (postId) {
-      loadPost()
-    }
-  }, [postId, router])
-
-  // 페이지 메타데이터 동적 업데이트
-  const updatePageMetadata = (postData: PostDetailType) => {
-    if (typeof window === 'undefined') return
-    
-    const siteTitle = '다미파파의 블로그'
-    const fullTitle = `${siteTitle} - ${postData.title}`
-    const description = postData.content
-      ?.replace(/<[^>]*>/g, '')
-      ?.substring(0, 160) || '다미파파의 블로그'
-    
-    // 페이지 제목 업데이트
-    document.title = fullTitle
-    
-    // 메타 태그 업데이트
-    updateMetaTag('description', description)
-    updateMetaTag('og:title', fullTitle)
-    updateMetaTag('og:description', description)
-    updateMetaTag('og:url', window.location.href)
-    updateMetaTag('twitter:title', fullTitle)
-    updateMetaTag('twitter:description', description)
-  }
-
-  // 메타 태그 업데이트 헬퍼 함수
-  const updateMetaTag = (property: string, content: string) => {
-    if (typeof window === 'undefined') return
-    
-    // 기존 태그 찾기
-    let metaTag = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement
-    if (!metaTag) {
-      metaTag = document.querySelector(`meta[name="${property}"]`) as HTMLMetaElement
-    }
-    
-    if (metaTag) {
-      metaTag.content = content
-    } else {
-      // 새 태그 생성
-      metaTag = document.createElement('meta')
-      if (property.startsWith('og:') || property.startsWith('twitter:')) {
-        metaTag.setAttribute('property', property)
-      } else {
-        metaTag.setAttribute('name', property)
-      }
-      metaTag.content = content
-      document.head.appendChild(metaTag)
-    }
-  }
-
-  if (loading || !post) {
-    return <Loading />
-  }
+  if (!post) return <Loading />
 
   return (
     <div className="max-w-reading mx-auto">

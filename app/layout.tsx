@@ -90,6 +90,7 @@ export const metadata: Metadata = {
     ],
   },
   manifest: '/manifest.json',
+  alternates: { types: { 'application/rss+xml': '/rss.xml' } },
 }
 
 export const viewport = {

@@ -6,6 +6,7 @@ const isProduction = process.env.DEPLOY_ENV === 'production'
 
 const nextConfig = {
   output: 'standalone',
+  poweredByHeader: false,
   outputFileTracingRoot: process.cwd(),
   
   // 정적 파일 서빙 설정

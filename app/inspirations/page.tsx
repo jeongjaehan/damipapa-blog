@@ -5,9 +5,13 @@ import { InspirationView, parseTags, summarize, youtubeId } from '@/lib/inspirat
 
 export const dynamic = 'force-dynamic'
 
+const description = '요즘 보고 읽은 것 가운데 오래 남은 것들을 모아 둡니다.'
+
 export const metadata: Metadata = {
-  title: '영감 | 다미파파의 블로그',
-  description: '요즘 보고 읽은 것 가운데 오래 남은 것들을 모아 둡니다.',
+  title: '영감', // 사이트 이름은 layout의 title.template이 붙인다
+  description,
+  openGraph: { title: '영감 | 다미파파의 블로그', description, url: '/inspirations', images: ['/og-image.png'] },
+  alternates: { canonical: '/inspirations', types: { 'application/rss+xml': '/rss.xml' } },
 }
 
 export default async function InspirationsPage({

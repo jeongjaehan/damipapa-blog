@@ -41,16 +41,23 @@ function PopularList({ posts }: { posts: PostSummary[] }) {
   )
 }
 
-function HomeContent() {
+interface HomeProps {
+  // 서버가 미리 읽은 공개 데이터. 관리자로 로그인하면 비공개 포함본으로 다시 불러온다.
+  initialCategories: CategoryTreeType | null
+  initialDashboard: BlogDashboardData | null
+}
+
+function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { isAdmin } = useAuth()
   const tag = searchParams.get('tag')
   const dateParam = searchParams.get('date')
 
-  const [categoryData, setCategoryData] = useState<CategoryTreeType | null>(null)
-  const [dashboardData, setDashboardData] = useState<BlogDashboardData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [categoryData, setCategoryData] = useState<CategoryTreeType | null>(initialCategories)
+  const [dashboardData, setDashboardData] = useState<BlogDashboardData | null>(initialDashboard)
+  const hasInitial = !!(initialCategories && initialDashboard)
+  const [loading, setLoading] = useState(!hasInitial)
 
   // 태그 / 날짜 필터링 모드 공용 상태
   const [tagPosts, setTagPosts] = useState<PostSummary[]>([])
@@ -60,6 +67,7 @@ function HomeContent() {
 
   // 초기 데이터 로드 (관리자 상태에 따라 다른 데이터 로드)
   useEffect(() => {
+    if (!isAdmin && hasInitial) return
     const loadData = async () => {
       try {
         const [categories, dashboard] = await Promise.all([
@@ -75,7 +83,7 @@ function HomeContent() {
       }
     }
     loadData()
-  }, [isAdmin])
+  }, [isAdmin, hasInitial])
 
   // 태그 / 날짜 필터링 시 포스트 로드
   useEffect(() => {
@@ -186,10 +194,10 @@ function HomeContent() {
   )
 }
 
-export default function Home() {
+export default function HomeClient(props: HomeProps) {
   return (
     <Suspense fallback={<Loading />}>
-      <HomeContent />
+      <HomeContent {...props} />
     </Suspense>
   )
 }
