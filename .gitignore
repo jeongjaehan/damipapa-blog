@@ -47,6 +47,7 @@ prisma/migrations/
 
 # data files
 data/career.json
+data/career.*.json
 
 # Docker
 .docker/

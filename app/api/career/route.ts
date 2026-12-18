@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readCareerData, writeCareerData, sortCareers } from '@/lib/career'
+import { readCareerData, readLocalizedCareerData, writeCareerData, sortCareers } from '@/lib/career'
+import { localeFromParam } from '@/lib/i18n/config'
+import { translateCareerInBackground } from '@/lib/translate-career'
 import { verifyToken } from '@/lib/auth'
 import { v4 as uuidv4 } from 'uuid'
 
 // GET: 경력 데이터 조회 (공개)
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const data = await readCareerData()
+    // lang 이 없으면 한국어(관리자 편집 화면이 이 응답을 그대로 다시 저장하므로 번역본이 섞이면 안 된다)
+    const data = await readLocalizedCareerData(localeFromParam(request.nextUrl.searchParams.get('lang')))
     const sortedCareers = sortCareers(data.careers)
     
     return NextResponse.json({
@@ -82,6 +85,7 @@ export async function POST(request: NextRequest) {
 
     data.careers.push(newCareer)
     await writeCareerData(data)
+    translateCareerInBackground()
 
     return NextResponse.json(newCareer)
   } catch (error) {

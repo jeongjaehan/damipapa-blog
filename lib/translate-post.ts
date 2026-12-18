@@ -1,11 +1,10 @@
 // 글 번역의 서버 전용 부분: OpenAI 호출과 DB 저장. 방문자 요청 경로에서는 부르지 않는다.
 // 호출처는 (1) 관리자가 글을 저장한 직후, (2) scripts/translate-posts.ts, (3) 관리자 전용 재번역 API 뿐이다.
-import OpenAI from 'openai'
 import { prisma } from '@/lib/db'
 import { publicPostWhere } from '@/lib/post-filter'
+import { translateJson } from '@/lib/openai-translate'
 import {
   LANGS,
-  TRANSLATION_MODEL,
   isFresh,
   translateMarkdown,
   translationPrompt,
@@ -15,31 +14,13 @@ import {
   type TranslateChunk,
 } from '@/lib/translate'
 
-let openAiCalls = 0
-/** 이 프로세스에서 지금까지 보낸 OpenAI 호출 수. 스크립트가 끝에 출력한다. */
-export const getOpenAiCallCount = () => openAiCalls
-
 function openAiTranslator(lang: Lang): TranslateChunk {
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not set')
-  const openai = new OpenAI({ apiKey })
-
   return async ({ title, text }: ChunkInput): Promise<ChunkOutput> => {
-    openAiCalls++
-    const completion = await openai.chat.completions.create({
-      model: TRANSLATION_MODEL,
-      temperature: 0.2,
-      max_tokens: 16000,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: translationPrompt(lang, title !== null) },
-        { role: 'user', content: JSON.stringify(title !== null ? { title, content: text } : { content: text }) },
-      ],
-    })
-    const choice = completion.choices[0]
-    if (choice?.finish_reason === 'length') throw new Error('output was cut off at the token limit')
-    const parsed = choice?.message?.content ? JSON.parse(choice.message.content) : null
-    if (typeof parsed?.content !== 'string') throw new Error('response had no content')
+    const parsed = await translateJson(
+      translationPrompt(lang, title !== null),
+      title !== null ? { title, content: text } : { content: text },
+    )
+    if (typeof parsed.content !== 'string') throw new Error('response had no content')
     return { title: typeof parsed.title === 'string' ? parsed.title : null, text: parsed.content }
   }
 }

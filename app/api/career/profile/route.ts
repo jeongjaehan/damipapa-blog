@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readCareerData, writeCareerData } from '@/lib/career'
 import { verifyToken } from '@/lib/auth'
+import { translateCareerInBackground } from '@/lib/translate-career'
 
 // GET: 프로필 정보 조회 (공개)
 export async function GET() {
@@ -49,6 +50,7 @@ export async function PUT(request: NextRequest) {
     }
 
     await writeCareerData(data)
+    translateCareerInBackground()
 
     return NextResponse.json(data.profile)
   } catch (error) {

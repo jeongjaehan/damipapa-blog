@@ -1,12 +1,12 @@
 import { Metadata } from 'next'
-import { readCareerData } from '@/lib/career'
+import { readLocalizedCareerData } from '@/lib/career'
 import { getT } from '@/lib/i18n/server'
-import { OG_LOCALE, localePath } from '@/lib/i18n/config'
+import { OG_LOCALE, localePath, type Locale } from '@/lib/i18n/config'
 
-async function getCareerData() {
+async function getCareerData(locale: Locale) {
   try {
-    // 실제 career.json 파일에서 데이터를 읽어옴
-    return await readCareerData()
+    // 실제 career.json(또는 최신 번역본)에서 데이터를 읽어옴
+    return await readLocalizedCareerData(locale)
   } catch (error) {
     console.error('Career data 로딩 실패:', error)
     // 에러 발생 시 기본값 반환
@@ -21,7 +21,8 @@ async function getCareerData() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [data, { locale, t }] = await Promise.all([getCareerData(), getT()])
+  const { locale, t } = await getT()
+  const data = await getCareerData(locale)
   const name = data.profile?.name || t('site.author')
   const bio = data.profile?.bio || 'Senior Developer'
   const title = t('career.metaTitle', { name })

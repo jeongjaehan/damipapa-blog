@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { readCareerData, writeCareerData } from '@/lib/career'
 import { verifyToken } from '@/lib/auth'
 import { Career } from '@/types'
+import { translateCareerInBackground } from '@/lib/translate-career'
 
 // GET: 특정 경력 조회
 export async function GET(
@@ -81,6 +82,7 @@ export async function PUT(
     if (narrativeDescription !== undefined) data.careers[careerIndex].narrativeDescription = narrativeDescription
 
     await writeCareerData(data)
+    translateCareerInBackground()
 
     return NextResponse.json(data.careers[careerIndex])
   } catch (error) {
@@ -116,6 +118,7 @@ export async function DELETE(
 
     data.careers.splice(careerIndex, 1)
     await writeCareerData(data)
+    translateCareerInBackground()
 
     return NextResponse.json({ success: true })
   } catch (error) {

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { isSupportedLang, isFresh, chunkMarkdown, translateMarkdown, restoreCodeBlocks, LANGS, type TranslateChunk } from '../lib/translate'
 import { localePath, stripLocale, localeFromPathname, switchLocalePath } from '../lib/i18n/config'
 import { languageAlternates } from '../lib/i18n/alternates'
+import { collectCareerTexts, applyCareerTexts, allKeysTranslated } from '../lib/translate-career'
+import { hashCareerSource } from '../lib/career'
 
 assert.equal(isSupportedLang('en'), true)
 assert.equal(isSupportedLang('zh'), true)
@@ -153,6 +155,33 @@ async function main() {
   assert.equal((await translateMarkdown({ title: 't', content: doc }, dropsCode, 6000)).ok, false)
   assert.equal(restoreCodeBlocks('a\n```\nx\n```\nb', 'A\n```\ny\n```\nB'), 'A\n```\nx\n```\nB')
   assert.equal(restoreCodeBlocks('no code', '```\nx\n```'), null)
+
+  // ── 프로필 번역: 자유 서술 필드만 ──
+  const career = {
+    profile: { name: '다미파파', bio: '생존형 엔지니어', email: 'a@b.c', linkedin: 'https://l.in/x', avatar: '' },
+    careers: [
+      { id: 'c1', startDate: '2017-01-01', endDate: null, title: '우아한형제들', subtitle: '백엔드', summaryDescription: '• 요약', narrativeDescription: '서술' },
+      { id: 'c2', startDate: '2010-01-01', endDate: '2011-01-01', title: '핵쿠폰', subtitle: '창업' },
+    ],
+  }
+  const texts = collectCareerTexts(career)
+  assert.deepEqual(Object.keys(texts).sort(), ['career.c1.narrativeDescription', 'career.c1.subtitle', 'career.c1.summaryDescription', 'career.c2.subtitle', 'profile.bio'])
+  const applied = applyCareerTexts(career, Object.fromEntries(Object.entries(texts).map(([k, v]) => [k, `EN:${v}`])))
+  assert.equal(applied.profile.bio, 'EN:생존형 엔지니어')
+  assert.equal(applied.careers[0].subtitle, 'EN:백엔드')
+  assert.equal(applied.careers[0].narrativeDescription, 'EN:서술')
+  // 이름·연락처·날짜·회사명은 그대로
+  assert.equal(applied.profile.name, '다미파파')
+  assert.equal(applied.profile.email, 'a@b.c')
+  assert.equal(applied.careers[0].title, '우아한형제들')
+  assert.equal(applied.careers[0].startDate, '2017-01-01')
+  assert.equal(applied.careers[1].endDate, '2011-01-01')
+  assert.equal(career.profile.bio, '생존형 엔지니어', '원본은 바뀌지 않는다')
+  assert.equal(allKeysTranslated(texts, texts), true)
+  assert.equal(allKeysTranslated(texts, { ...texts, 'profile.bio': '  ' }), false)
+  assert.equal(allKeysTranslated(texts, { 'profile.bio': 'x' }), false)
+  assert.notEqual(hashCareerSource('a'), hashCareerSource('b'))
+  assert.equal(hashCareerSource('a'), hashCareerSource('a'))
 
   // 번역 대상 언어 목록은 LOCALES 에서 파생된다
   assert.deepEqual([...LANGS], ['en', 'ja', 'zh'])
