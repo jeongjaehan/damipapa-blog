@@ -6,8 +6,10 @@ import TagCloud from '@/components/tags/TagCloud'
 import { buildTagMetrics } from '@/lib/tags/metrics'
 import type { TagMetric } from '@/lib/tags/metrics'
 import Loading from '@/components/common/Loading'
+import { useT } from '@/lib/i18n/client'
 
 export default function TagsPage() {
+  const t = useT()
   const [tags, setTags] = useState<TagMetric[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -45,8 +47,8 @@ export default function TagsPage() {
   if (!tags.length) {
     return (
       <div className="max-w-4xl mx-auto text-center space-y-6">
-        <h1 className="text-2xl font-bold text-foreground">태그</h1>
-        <p className="text-muted-foreground">아직 등록된 태그가 없습니다.</p>
+        <h1 className="text-2xl font-bold text-foreground">{t('tags.title')}</h1>
+        <p className="text-muted-foreground">{t('tags.empty')}</p>
       </div>
     )
   }
@@ -54,9 +56,9 @@ export default function TagsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-12">
       <div className="text-center space-y-4">
-        <h1 className="text-2xl font-bold text-foreground">태그</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t('tags.title')}</h1>
         <p className="text-muted-foreground">
-          많이 쓴 태그부터 정렬했어요. 태그를 클릭하면 관련 글을 볼 수 있습니다.
+          {t('tags.intro')}
         </p>
       </div>
 
@@ -64,7 +66,7 @@ export default function TagsPage() {
 
       <div className="grid gap-6">
         <section className="border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-foreground">인기 태그 Top 5</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('tags.top5')}</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             {topTags.map((tag, index) => (
               <li key={tag.name} className="flex items-center justify-between">
@@ -72,7 +74,7 @@ export default function TagsPage() {
                   {index + 1}. #{tag.name}
                 </span>
                 <span>
-                  {tag.count}회 · {tag.ratio.toFixed(1)}%
+                  {t('tags.timesPercent', { count: tag.count, ratio: tag.ratio.toFixed(1) })}
                 </span>
               </li>
             ))}
@@ -80,19 +82,19 @@ export default function TagsPage() {
         </section>
 
         <section className="border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-foreground">태그 인사이트</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('tags.insights')}</h2>
           <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
             <div className="flex items-center justify-between">
-              <dt className="text-muted-foreground">전체 태그 수</dt>
-              <dd className="font-semibold text-foreground">{tags.length}개</dd>
+              <dt className="text-muted-foreground">{t('tags.distinct')}</dt>
+              <dd className="font-semibold text-foreground">{t('tags.distinctValue', { count: tags.length })}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-muted-foreground">총 태그 사용량</dt>
-              <dd className="font-semibold text-foreground">{totalUsage}회</dd>
+              <dt className="text-muted-foreground">{t('tags.totalUsage')}</dt>
+              <dd className="font-semibold text-foreground">{t('tags.totalUsageValue', { count: totalUsage })}</dd>
             </div>
             {highlightTag && (
               <div className="flex items-center justify-between">
-                <dt className="text-muted-foreground">가장 많이 언급된 태그</dt>
+                <dt className="text-muted-foreground">{t('tags.mostMentioned')}</dt>
                 <dd className="font-semibold text-foreground">
                   #{highlightTag.name}
                 </dd>
@@ -102,11 +104,11 @@ export default function TagsPage() {
         </section>
 
         <section className="border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-foreground">태그 활용 팁</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('tags.tipsTitle')}</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-            <li>태그를 클릭하면 해당 주제의 글만 모아서 볼 수 있어요.</li>
-            <li>태그 구름은 자동으로 최신 글 정보를 반영해 업데이트됩니다.</li>
-            <li>새로운 태그를 추가하면 이곳에서 바로 확인할 수 있어요.</li>
+            <li>{t('tags.tip1')}</li>
+            <li>{t('tags.tip2')}</li>
+            <li>{t('tags.tip3')}</li>
           </ul>
         </section>
       </div>

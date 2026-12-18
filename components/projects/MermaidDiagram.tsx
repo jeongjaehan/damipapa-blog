@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '@/lib/i18n/client'
 
 interface MermaidDiagramProps {
   chart: string
@@ -8,6 +9,7 @@ interface MermaidDiagramProps {
 }
 
 export default function MermaidDiagram({ chart, className = '' }: MermaidDiagramProps) {
+  const t = useT()
   const mermaidRef = useRef<HTMLDivElement>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -65,7 +67,7 @@ export default function MermaidDiagram({ chart, className = '' }: MermaidDiagram
       } catch (err) {
         console.error('Mermaid rendering error:', err)
         if (mounted) {
-          setError(err instanceof Error ? err.message : '다이어그램 렌더링 중 오류가 발생했습니다.')
+          setError(err instanceof Error ? err.message : t('diagram.renderFail'))
           setIsLoading(false)
         }
       }
@@ -83,17 +85,17 @@ export default function MermaidDiagram({ chart, className = '' }: MermaidDiagram
   if (error) {
     return (
       <div className={`border border-destructive p-4 text-center ${className}`}>
-        <p className="text-destructive text-sm">다이어그램 오류</p>
+        <p className="text-destructive text-sm">{t('diagram.error')}</p>
         <p className="text-destructive/80 text-xs mt-1">{error}</p>
       </div>
     )
   }
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${className}`} translate="no">
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <p className="text-sm text-muted-foreground">불러오는 중...</p>
+          <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
         </div>
       )}
       <div

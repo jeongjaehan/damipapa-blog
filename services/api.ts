@@ -25,6 +25,10 @@ import type {
   UpdateCategoryRequest,
   BlogDashboardData,
 } from '@/types'
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
+
+// 공개 조회 API 는 접두사 없는 /api 경로라 URL 로 언어를 알 수 없다. ko 가 아니면 lang 쿼리로 넘긴다.
+const langParam = (lang?: Locale): Record<string, string> => (lang && lang !== DEFAULT_LOCALE ? { lang } : {})
 
 const API_URL = '/api'  // Next.js API Routes 사용
 
@@ -82,8 +86,9 @@ export const getPosts = async (
   tag?: string,
   sortBy?: 'recent' | 'popular',
   date?: string,
+  lang?: Locale,
 ): Promise<PageResponse<PostSummary>> => {
-  const params = new URLSearchParams({ page: page.toString(), size: size.toString() })
+  const params = new URLSearchParams({ page: page.toString(), size: size.toString(), ...langParam(lang) })
   if (tag) params.append('tag', tag)
   if (sortBy) params.append('sortBy', sortBy)
   if (date) params.append('date', date)
@@ -141,11 +146,11 @@ export const togglePostReaction = async (
 export const searchPosts = async (
   keyword: string,
   page = 0,
-  size = 10
+  size = 10,
+  lang?: Locale
 ): Promise<PageResponse<PostSummary>> => {
-  const response = await api.get<PageResponse<PostSummary>>(
-    `/posts/search?keyword=${encodeURIComponent(keyword)}&page=${page}&size=${size}`
-  )
+  const params = new URLSearchParams({ keyword, page: String(page), size: String(size), ...langParam(lang) })
+  const response = await api.get<PageResponse<PostSummary>>(`/posts/search?${params}`)
   return response.data
 }
 
@@ -263,8 +268,8 @@ export const deletePromptTemplate = async (id: number): Promise<void> => {
 }
 
 // Career APIs
-export const getCareerData = async (): Promise<CareerData> => {
-  const response = await api.get<CareerData>('/career')
+export const getCareerData = async (lang?: Locale): Promise<CareerData> => {
+  const response = await api.get<CareerData>('/career', { params: langParam(lang) })
   return response.data
 }
 
@@ -315,12 +320,13 @@ export const getCategoryTree = async (includePrivate = false): Promise<CategoryT
 export const getCategoryPosts = async (
   slug: string,
   page = 0,
-  size = 10
+  size = 10,
+  lang?: Locale
 ): Promise<{
   category: Category & { postCount?: number }
   posts: PageResponse<PostSummary>
 }> => {
-  const response = await api.get(`/categories/${slug}?page=${page}&size=${size}`)
+  const response = await api.get(`/categories/${slug}`, { params: { page, size, ...langParam(lang) } })
   return response.data
 }
 
@@ -353,8 +359,10 @@ export const deleteCategory = async (id: number): Promise<void> => {
 }
 
 // Blog Dashboard API (Public)
-export const getBlogDashboard = async (isAdmin = false): Promise<BlogDashboardData> => {
-  const response = await api.get<BlogDashboardData>(`/dashboard${isAdmin ? '?admin=true' : ''}`)
+export const getBlogDashboard = async (isAdmin = false, lang?: Locale): Promise<BlogDashboardData> => {
+  const response = await api.get<BlogDashboardData>('/dashboard', {
+    params: { ...(isAdmin && { admin: 'true' }), ...langParam(lang) },
+  })
   return response.data
 }
 

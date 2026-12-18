@@ -1,6 +1,7 @@
 'use client'
 
 import { ProjectLinks } from '@/types'
+import { useT } from '@/lib/i18n/client'
 
 interface AppStoreLinksProps {
   links: ProjectLinks
@@ -8,19 +9,20 @@ interface AppStoreLinksProps {
 }
 
 export default function AppStoreLinks({ links, title }: AppStoreLinksProps) {
+  const t = useT()
   const hasAnyLink = Object.values(links).some(link => link)
 
   if (!hasAnyLink) {
     return (
       <div className="text-center py-6">
-        <p className="text-muted-foreground text-sm">아직 링크가 제공되지 않습니다</p>
+        <p className="text-muted-foreground text-sm">{t('proj.noLinks')}</p>
       </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-foreground">다운로드 & 링크</h3>
+      <h3 className="text-lg font-semibold text-foreground">{t('proj.linksTitle')}</h3>
 
       <ul className="space-y-2 text-sm">
         {/* 웹 애플리케이션 링크 */}
@@ -32,7 +34,7 @@ export default function AppStoreLinks({ links, title }: AppStoreLinksProps) {
               rel="noopener noreferrer"
               className="text-link hover:underline"
             >
-              [웹사이트]
+              {t('proj.linkWeb')}
             </a>
           </li>
         )}

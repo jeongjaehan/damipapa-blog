@@ -1,18 +1,21 @@
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
+import { getT } from '@/lib/i18n/server'
 
-export default function Footer() {
+export default async function Footer() {
+  const { t } = await getT()
+  const link = 'text-muted-foreground visited:text-muted-foreground hover:text-link'
   return (
     <footer className="mt-auto w-full border-t border-border">
       <div className="mx-auto w-full max-w-content px-4 py-6 text-sm text-muted-foreground">
         <p>
-          <Link href="/" className="text-muted-foreground visited:text-muted-foreground hover:text-link">홈</Link>
+          <LocaleLink href="/" className={link}>{t('nav.home')}</LocaleLink>
           <span aria-hidden="true" className="mx-2 text-border">|</span>
-          <Link href="/search" className="text-muted-foreground visited:text-muted-foreground hover:text-link">검색</Link>
+          <LocaleLink href="/search" className={link}>{t('nav.search')}</LocaleLink>
           <span aria-hidden="true" className="mx-2 text-border">|</span>
-          <Link href="/tags" className="text-muted-foreground visited:text-muted-foreground hover:text-link">태그</Link>
+          <LocaleLink href="/tags" className={link}>{t('nav.tags')}</LocaleLink>
         </p>
         <p className="mt-2">
-          &copy; 2025 다미파파의 블로그
+          &copy; 2025 {t('site.title')}
         </p>
       </div>
     </footer>

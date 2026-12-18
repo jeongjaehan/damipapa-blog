@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react'
 import { Career, CareerProfile } from '@/types'
+import { useT } from '@/lib/i18n/client'
+import type { T } from '@/lib/i18n/t'
 
 interface CareerTimelineProps {
   profile: CareerProfile
@@ -14,34 +16,27 @@ function formatDate(dateStr: string): string {
   return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
-function calculateWorkPeriod(startDate: string, endDate: string | null): string {
-  const start = new Date(startDate)
-  const end = endDate ? new Date(endDate) : new Date()
-  let years = end.getFullYear() - start.getFullYear()
-  let months = end.getMonth() - start.getMonth()
-  if (months < 0) { years--; months += 12 }
-  if (years === 0 && months === 0) return '1개월 미만'
-  if (years === 0) return `${months}개월`
-  if (months === 0) return `${years}년`
-  return `${years}년 ${months}개월`
+function formatPeriod(t: T, totalMonths: number): string {
+  const years = Math.floor(totalMonths / 12)
+  const months = totalMonths % 12
+  if (years === 0 && months === 0) return t('career.lessThanMonth')
+  if (years === 0) return t('career.months', { months })
+  if (months === 0) return t('career.years', { years })
+  return t('career.yearsMonths', { years, months })
 }
 
-function calculateTotalExperience(careers: Career[]): string {
-  let totalMonths = 0
-  careers.forEach(career => {
-    const start = new Date(career.startDate)
-    const end = career.endDate ? new Date(career.endDate) : new Date()
-    let years = end.getFullYear() - start.getFullYear()
-    let months = end.getMonth() - start.getMonth()
-    if (months < 0) { years--; months += 12 }
-    totalMonths += years * 12 + months
-  })
-  const totalYears = Math.floor(totalMonths / 12)
-  const remainingMonths = totalMonths % 12
-  if (totalYears === 0 && remainingMonths === 0) return '1개월 미만'
-  if (totalYears === 0) return `${remainingMonths}개월`
-  if (remainingMonths === 0) return `${totalYears}년`
-  return `${totalYears}년 ${remainingMonths}개월`
+function monthsBetween(startDate: string, endDate: string | null): number {
+  const start = new Date(startDate)
+  const end = endDate ? new Date(endDate) : new Date()
+  return (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth())
+}
+
+function calculateWorkPeriod(t: T, startDate: string, endDate: string | null): string {
+  return formatPeriod(t, monthsBetween(startDate, endDate))
+}
+
+function calculateTotalExperience(t: T, careers: Career[]): string {
+  return formatPeriod(t, careers.reduce((sum, c) => sum + monthsBetween(c.startDate, c.endDate), 0))
 }
 
 /* ── Expandable Career Card ── */
@@ -50,6 +45,7 @@ function CareerCard({ career, index, viewMode }: {
   index: number
   viewMode: 'resume' | 'story'
 }) {
+  const t = useT()
   const [expanded, setExpanded] = useState(index === 0)
   const isCurrent = career.endDate === null
 
@@ -66,12 +62,12 @@ function CareerCard({ career, index, viewMode }: {
       >
         <h3 className="text-lg font-bold text-foreground">
           {career.title}
-          {isCurrent && <span className="ml-2 text-sm font-normal text-muted-foreground">(재직중)</span>}
+          {isCurrent && <span className="ml-2 text-sm font-normal text-muted-foreground">{t('career.current')}</span>}
           <span aria-hidden="true" className="ml-2 text-sm font-normal text-muted-foreground">{expanded ? '−' : '+'}</span>
         </h3>
         <p className="text-sm text-muted-foreground">
-          {career.subtitle} · {formatDate(career.startDate)} ~ {isCurrent ? '현재' : formatDate(career.endDate!)}
-          {' '}({calculateWorkPeriod(career.startDate, career.endDate)})
+          {career.subtitle} · {formatDate(career.startDate)} ~ {isCurrent ? t('career.present') : formatDate(career.endDate!)}
+          {' '}({calculateWorkPeriod(t, career.startDate, career.endDate)})
         </p>
       </button>
 
@@ -86,6 +82,7 @@ function CareerCard({ career, index, viewMode }: {
 
 /* ═════════ MAIN COMPONENT ═════════ */
 export default function CareerTimeline({ profile, careers }: CareerTimelineProps) {
+  const t = useT()
   const [viewMode, setViewMode] = useState<'resume' | 'story'>('resume')
 
   return (
@@ -106,7 +103,7 @@ export default function CareerTimeline({ profile, careers }: CareerTimelineProps
               {profile.name}
             </h2>
             <p className="text-base text-muted-foreground">
-              {profile.bio} · 경력 {calculateTotalExperience(careers)}
+              {profile.bio} · {t('career.experience', { period: calculateTotalExperience(t, careers) })}
             </p>
           </div>
         </div>
@@ -117,7 +114,7 @@ export default function CareerTimeline({ profile, careers }: CareerTimelineProps
             href={`mailto:${profile.email}`}
             className="text-link hover:underline"
           >
-            이메일
+            {t('career.email')}
           </a>
           <a
             href={profile.linkedin}
@@ -147,20 +144,18 @@ export default function CareerTimeline({ profile, careers }: CareerTimelineProps
             onClick={() => setViewMode('resume')}
             className={viewMode === 'resume' ? 'font-bold text-foreground' : 'text-link hover:underline'}
           >
-            이력서
+            {t('career.resume')}
           </button>
           <span className="text-muted-foreground">|</span>
           <button
             onClick={() => setViewMode('story')}
             className={viewMode === 'story' ? 'font-bold text-foreground' : 'text-link hover:underline'}
           >
-            스토리
+            {t('career.story')}
           </button>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          {viewMode === 'resume'
-            ? '핵심 성과 위주로 요약된 이력입니다'
-            : '경험과 맥락을 담은 서술형 이력입니다'}
+          {viewMode === 'resume' ? t('career.resumeHint') : t('career.storyHint')}
         </p>
       </section>
 

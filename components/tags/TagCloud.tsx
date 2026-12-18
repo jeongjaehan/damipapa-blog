@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
+import { useT } from '@/lib/i18n/client'
 import { cn } from '@/lib/utils'
 import type { TagMetric } from '@/lib/tags/metrics'
 
@@ -10,6 +11,7 @@ interface TagCloudProps {
 }
 
 export default function TagCloud({ tags, className }: TagCloudProps) {
+  const t = useT()
   if (!tags.length) {
     return null
   }
@@ -18,7 +20,7 @@ export default function TagCloud({ tags, className }: TagCloudProps) {
     <ul className={cn('divide-y divide-border border-y border-border', className)}>
       {tags.map((tag) => (
         <li key={tag.name} className="flex items-baseline gap-2 py-2 text-sm">
-          <Link
+          <LocaleLink
             href={`/?tag=${tag.name}`}
             className={cn(
               'text-foreground underline visited:text-link-visited hover:text-link',
@@ -26,9 +28,9 @@ export default function TagCloud({ tags, className }: TagCloudProps) {
             )}
           >
             #{tag.name}
-          </Link>
+          </LocaleLink>
           <span className="text-muted-foreground">
-            {tag.count}편
+            {t('tags.postCount', { count: tag.count })}
             <span aria-hidden="true" className="mx-1 text-border">·</span>
             {tag.ratio.toFixed(1)}%
           </span>

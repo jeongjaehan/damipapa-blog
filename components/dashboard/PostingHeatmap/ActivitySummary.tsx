@@ -1,6 +1,8 @@
 'use client'
 
 import type { HeatmapResponse } from '@/types'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { formatNumber } from '@/lib/i18n/format'
 
 interface ActivitySummaryProps {
   data: HeatmapResponse
@@ -11,29 +13,26 @@ export default function ActivitySummary({
   data,
   isYearEmpty,
 }: ActivitySummaryProps) {
+  const t = useT()
+  const locale = useLocale()
+
   if (isYearEmpty) {
     return (
       <p className="text-sm text-muted-foreground">
-        {data.year}년엔 잔디가 비어있어요
+        {t('heatmap.yearEmpty', { year: data.year })}
       </p>
     )
   }
 
   return (
     <p className="text-sm text-muted-foreground">
-      <span className="font-semibold text-foreground">{data.year}</span>
-      년에 작성한 글{' '}
       <span className="font-semibold text-foreground">
-        {data.totalPosts.toLocaleString()}편
+        {t('heatmap.summaryPosts', { year: data.year, count: formatNumber(locale, data.totalPosts) })}
       </span>
       <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-      활동일{' '}
-      <span className="font-semibold text-foreground">{data.activeDays}일</span>
+      {t('heatmap.summaryDays', { count: data.activeDays })}
       <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-      최장 연속{' '}
-      <span className="font-semibold text-foreground">
-        {data.longestStreak}일
-      </span>
+      {t('heatmap.summaryStreak', { count: data.longestStreak })}
     </p>
   )
 }

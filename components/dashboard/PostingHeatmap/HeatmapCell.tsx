@@ -2,6 +2,10 @@
 
 import { memo } from 'react'
 import type { GridCell } from './types'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { formatYmd } from '@/lib/i18n/format'
+import type { Locale } from '@/lib/i18n/config'
+import type { T } from '@/lib/i18n/t'
 
 interface HeatmapCellProps {
   cell: GridCell
@@ -18,15 +22,17 @@ const LEVEL_BG: Record<number, string> = {
   4: 'bg-[hsl(var(--heatmap-l4))]',
 }
 
-function formatAriaLabel(cell: GridCell): string {
+function formatAriaLabel(t: T, locale: Locale, cell: GridCell): string {
   if (!cell.date) return ''
-  const [y, m, d] = cell.date.split('-')
-  if (cell.isFuture) return `${y}년 ${Number(m)}월 ${Number(d)}일 (예정)`
-  if (cell.count === 0) return `${y}년 ${Number(m)}월 ${Number(d)}일, 작성 없음`
-  return `${y}년 ${Number(m)}월 ${Number(d)}일, 포스트 ${cell.count}편 작성`
+  const date = formatYmd(locale, cell.date)
+  if (cell.isFuture) return t('heatmap.ariaFuture', { date })
+  if (cell.count === 0) return t('heatmap.ariaNone', { date })
+  return t('heatmap.ariaCount', { date, count: cell.count })
 }
 
 function HeatmapCellInner({ cell, onHover, onLeave, onActivate }: HeatmapCellProps) {
+  const t = useT()
+  const locale = useLocale()
   if (cell.isPadding) {
     return <div aria-hidden="true" className="h-[11px] w-[11px]" />
   }
@@ -44,7 +50,7 @@ function HeatmapCellInner({ cell, onHover, onLeave, onActivate }: HeatmapCellPro
     <button
       type="button"
       tabIndex={hoverable ? 0 : -1}
-      aria-label={formatAriaLabel(cell)}
+      aria-label={formatAriaLabel(t, locale, cell)}
       data-date={cell.date ?? undefined}
       data-level={cell.level}
       className={`${baseClass} ${LEVEL_BG[cell.level]} ${futureClass} ${cursorClass} ${focusClass}`}

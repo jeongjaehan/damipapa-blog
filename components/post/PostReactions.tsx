@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react'
 import { getPostReactions, togglePostReaction } from '@/services/api'
 import { PostReactionResponse } from '@/types'
+import { useT } from '@/lib/i18n/client'
 
 interface PostReactionsProps {
   postId: number
 }
 
 export default function PostReactions({ postId }: PostReactionsProps) {
+  const t = useT()
   const [reactionStats, setReactionStats] = useState<PostReactionResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -34,14 +36,14 @@ export default function PostReactions({ postId }: PostReactionsProps) {
       setReactionStats(data)
     } catch (error) {
       console.error('반응 토글 실패:', error)
-      alert('반응 등록에 실패했습니다')
+      alert(t('react.fail'))
     }
   }
 
   if (loading || !reactionStats) {
     return (
       <div className="border-t border-border py-6 text-sm text-muted-foreground">
-        좋아요 0 · 싫어요 0
+        {t('react.likeCount', { count: 0 })} · {t('react.dislikeCount', { count: 0 })}
       </div>
     )
   }
@@ -56,14 +58,14 @@ export default function PostReactions({ postId }: PostReactionsProps) {
         onClick={() => handleReaction('LIKE')}
         className={isLiked ? 'font-bold text-foreground' : 'text-link hover:underline'}
       >
-        {isLiked ? '★' : '☆'} 좋아요 {reactionStats.likeCount}
+        {isLiked ? '★' : '☆'} {t('react.likeCount', { count: reactionStats.likeCount })}
       </button>
       <button
         type="button"
         onClick={() => handleReaction('DISLIKE')}
         className={isDisliked ? 'font-bold text-foreground' : 'text-link hover:underline'}
       >
-        {isDisliked ? '★' : '☆'} 싫어요 {reactionStats.dislikeCount}
+        {isDisliked ? '★' : '☆'} {t('react.dislikeCount', { count: reactionStats.dislikeCount })}
       </button>
     </div>
   )

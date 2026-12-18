@@ -98,22 +98,3 @@ export const getStatusColor = (status: string): string => {
   
   return colorMap[status] || colorMap.planning
 }
-
-/**
- * 프로젝트 상태의 한글 라벨을 반환합니다.
- * @param status 프로젝트 상태
- * @returns 한글 라벨
- */
-export const getStatusLabel = (status: string): string => {
-  const labelMap: Record<string, string> = {
-    planning: '기획중',
-    'in-progress': '개발중',
-    completed: '완료',
-    launched: '런칭',
-    paused: '중단',
-  }
-  
-  return labelMap[status] || '알 수 없음'
-}
-
-

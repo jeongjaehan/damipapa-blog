@@ -7,9 +7,13 @@ import { PostSummary, PageResponse } from '@/types'
 import PostCard from '@/components/post/PostCard'
 import Loading from '@/components/common/Loading'
 import { trackSearch } from '@/lib/gtag'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { localePath } from '@/lib/i18n/config'
 
 function SearchContent() {
   const searchParams = useSearchParams()
+  const t = useT()
+  const locale = useLocale()
   const keyword = searchParams.get('q') || ''
   
   const [posts, setPosts] = useState<PageResponse<PostSummary> | null>(null)
@@ -20,14 +24,14 @@ function SearchContent() {
     if (keyword) {
       handleSearch(keyword)
     }
-  }, [keyword])
+  }, [keyword, locale])
 
   const handleSearch = async (term: string) => {
     if (!term.trim()) return
 
     setLoading(true)
     try {
-      const results = await searchPosts(term)
+      const results = await searchPosts(term, 0, 10, locale)
       setPosts(results)
       
       // 검색 추적
@@ -42,13 +46,13 @@ function SearchContent() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchTerm.trim()) {
-      window.location.href = `/search?q=${encodeURIComponent(searchTerm)}`
+      window.location.href = localePath(locale, `/search?q=${encodeURIComponent(searchTerm)}`)
     }
   }
 
   return (
     <>
-      <h1 className="text-2xl font-bold mb-8">검색</h1>
+      <h1 className="text-2xl font-bold mb-8">{t('search.title')}</h1>
 
       <form onSubmit={handleSubmit} className="mb-8">
         <div className="flex gap-2">
@@ -56,14 +60,14 @@ function SearchContent() {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="검색어를 입력하세요..."
+            placeholder={t('search.placeholder')}
             className="flex-1 px-3 py-2 border border-border focus:outline-none focus:ring-1 focus:ring-ring bg-background text-foreground"
           />
           <button
             type="submit"
             className="px-4 py-2 border border-border hover:bg-muted"
           >
-            검색
+            {t('search.button')}
           </button>
         </div>
       </form>
@@ -73,7 +77,7 @@ function SearchContent() {
       {posts && !loading && (
         <>
           <p className="text-muted-foreground mb-6">
-            &quot;{keyword}&quot; 검색 결과: {posts.totalElements}개
+            {t('search.result', { keyword, count: posts.totalElements })}
           </p>
 
           {posts.content.length > 0 ? (
@@ -84,7 +88,7 @@ function SearchContent() {
             </div>
           ) : (
             <div className="text-center py-12 text-muted-foreground">
-              <p className="text-xl">검색 결과가 없습니다</p>
+              <p className="text-xl">{t('search.none')}</p>
             </div>
           )}
         </>

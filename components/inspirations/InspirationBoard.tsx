@@ -1,8 +1,11 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import LocaleLink from '@/components/common/LocaleLink'
+import { renderRich } from '@/lib/i18n/rich'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { formatYearMonth } from '@/lib/i18n/format'
 import api from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { InspirationSummary, InspirationView, youtubeId } from '@/lib/inspiration'
@@ -15,7 +18,7 @@ const TINTS = ['#eef1f6', '#f4efe4', '#eef4ee', '#f6eeee', '#f1eef6']
 
 // 서버·브라우저 시간대가 달라도 같은 값이 나오도록 KST 고정.
 const kstDate = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
-const tagHref = (t: string) => `/inspirations?tag=${encodeURIComponent(t)}`
+const tagHref = (tag: string) => `/inspirations?tag=${encodeURIComponent(tag)}`
 
 function Sep() {
   return <span aria-hidden="true" className="text-border">|</span>
@@ -68,6 +71,7 @@ function Row({
   onEdit: () => void
   onDelete: () => void
 }) {
+  const t = useT()
   const tint = TINTS[item.id % TINTS.length]
   return (
     <article className="grid grid-cols-[120px_1fr] items-start gap-4 py-4 min-[601px]:grid-cols-[176px_1fr]">
@@ -76,7 +80,7 @@ function Row({
       </a>
       <div className="min-w-0">
         <div className="flex flex-wrap gap-x-2 text-[13px] leading-[1.7] text-muted-foreground">
-          <span>{item.kind}</span>
+          <span>{item.kind === '영상' ? t('insp.kindVideo') : t('insp.kindText')}</span>
           <Sep />
           {item.source && (
             <>
@@ -102,8 +106,8 @@ function Row({
         {item.note && <p className="mt-1 whitespace-pre-wrap text-[13px] leading-[1.8] text-muted-foreground">{item.note}</p>}
         {item.tags.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-            {item.tags.map((t) => (
-              <Link key={t} href={tagHref(t)} className="hover:text-link">#{t}</Link>
+            {item.tags.map((tag) => (
+              <LocaleLink key={tag} href={tagHref(tag)} className="hover:text-link">#{tag}</LocaleLink>
             ))}
           </div>
         )}
@@ -290,6 +294,8 @@ export default function InspirationBoard({
   knownTags: string[]
 }) {
   const router = useRouter()
+  const t = useT()
+  const locale = useLocale()
   const { isAdmin } = useAuth()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<InspirationView | null>(null)
@@ -328,8 +334,8 @@ export default function InspirationBoard({
 
   return (
     <div className="px-4 py-8">
-      <h1 className="text-2xl font-bold">영감</h1>
-      <p className="mt-1 text-sm text-muted-foreground">요즘 보고 읽은 것 가운데 오래 남은 것들을 모아 둡니다.</p>
+      <h1 className="text-2xl font-bold">{t('insp.title')}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t('insp.intro')}</p>
 
       {isAdmin && (
         <div className="mt-4 text-sm">
@@ -354,35 +360,32 @@ export default function InspirationBoard({
       {top.length > 0 && (
         <>
           <p className="mt-6 text-[1.55rem] font-bold leading-[1.7] tracking-[-0.01em] max-[600px]:text-[1.3rem]">
-            요즘 저는{' '}
-            <Link href={tagHref(top[0])} className={link}>{top[0]}</Link>
-            {top[1] && (
-              <>
-                , <Link href={tagHref(top[1])} className={link}>{top[1]}</Link>
-              </>
-            )}
-            에 관한 것을 가장 많이 보고
-            {sources[0] && <>, 가장 자주 찾는 곳은 {sources[0][0]}입니다.</>}
-            {!sources[0] && '.'}
+            {renderRich(t.raw(sources[0] ? 'insp.headline' : 'insp.headlineNoSource'), {
+              tags: top.flatMap((name, i) => [
+                i > 0 ? t('insp.listSeparator') : null,
+                <LocaleLink key={name} href={tagHref(name)} className={link}>{name}</LocaleLink>,
+              ]),
+              source: sources[0]?.[0],
+            })}
           </p>
-          <p className="mt-2 text-[13px] text-muted-foreground">최근 석 달 동안 남긴 기록 {total}건으로 만든 문장입니다.</p>
+          <p className="mt-2 text-[13px] text-muted-foreground">{t('insp.basis', { count: total })}</p>
         </>
       )}
 
       {total > 0 && (
         <section className="mt-7 grid grid-cols-1 gap-6 border-y border-border py-5 min-[601px]:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <h3 className="mb-2 text-sm font-semibold">주제</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('insp.topics')}</h3>
             {tags.slice(0, 6).map(([name, n]) => (
               <div key={name} className="grid grid-cols-[6.2em_1fr_1.4em] items-center gap-2 text-[13px] leading-[1.9]">
-                <Link href={tagHref(name)} className="truncate hover:text-link">{name}</Link>
+                <LocaleLink href={tagHref(name)} className="truncate hover:text-link">{name}</LocaleLink>
                 <span className="h-[9px] bg-foreground" style={{ width: `${(n / maxTag) * 100}%` }} />
                 <span className="text-right text-muted-foreground">{n}</span>
               </div>
             ))}
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">자주 찾는 곳</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('insp.sources')}</h3>
             <ol className="m-0 list-none p-0 text-[13px]">
               {sources.slice(0, 4).map(([name, n]) => (
                 <li key={name} className="flex justify-between gap-2 leading-[1.9]">
@@ -393,14 +396,14 @@ export default function InspirationBoard({
             </ol>
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">영상과 글</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('insp.videoAndText')}</h3>
             <div className="mb-1.5 flex h-[9px]">
               <span className="bg-foreground" style={{ width: `${(video / total) * 100}%` }} />
               <span className="bg-[#bdbdbd]" style={{ width: `${(text / total) * 100}%` }} />
             </div>
             <div className="flex justify-between text-[13px]">
-              <span>영상 {video}</span>
-              <span>글 {text}</span>
+              <span>{t('insp.videoCount', { count: video })}</span>
+              <span>{t('insp.textCount', { count: text })}</span>
             </div>
           </div>
         </section>
@@ -408,17 +411,17 @@ export default function InspirationBoard({
 
       {tag && (
         <p className="mt-6 text-sm">
-          {tag} 주제만 보는 중 <Link href="/inspirations" className={textBtn}>전체 보기</Link>
+          {t('insp.onlyTag', { tag })} <LocaleLink href="/inspirations" className={textBtn}>{t('insp.showAll')}</LocaleLink>
         </p>
       )}
 
       {items.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">아직 기록이 없습니다.</p>
+        <p className="mt-6 text-sm text-muted-foreground">{t('insp.none')}</p>
       ) : (
         months.map((m) => (
           <section key={m.key}>
             <h2 className="mb-1 mt-9 border-b border-border pb-0.5 text-[15px] font-bold">
-              {m.key.slice(0, 4)}년 {Number(m.key.slice(5))}월
+              {formatYearMonth(locale, Number(m.key.slice(0, 4)), Number(m.key.slice(5)))}
             </h2>
             {m.items.map((item) => (
               <Row

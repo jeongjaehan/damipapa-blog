@@ -10,6 +10,8 @@ import Legend from './Legend'
 import { todayKSTDateString } from './utils'
 import type { HeatmapResponse } from '@/types'
 import type { GridCell } from './types'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { localePath } from '@/lib/i18n/config'
 
 interface PostingHeatmapProps {
   isAdmin: boolean
@@ -23,6 +25,8 @@ export default function PostingHeatmap({
   className,
 }: PostingHeatmapProps) {
   const router = useRouter()
+  const t = useT()
+  const locale = useLocale()
   const initial = initialYear ?? Number(todayKSTDateString().slice(0, 4))
 
   const [year, setYear] = useState(initial)
@@ -54,7 +58,7 @@ export default function PostingHeatmap({
     const url = `/api/dashboard/heatmap?year=${year}${isAdmin ? '&admin=true' : ''}`
     fetch(url)
       .then((r) => {
-        if (!r.ok) throw new Error('데이터를 불러오지 못했어요')
+        if (!r.ok) throw new Error(t('heatmap.loadError'))
         return r.json() as Promise<HeatmapResponse>
       })
       .then((res) => {
@@ -72,7 +76,7 @@ export default function PostingHeatmap({
     return () => {
       cancelled = true
     }
-  }, [year, isAdmin])
+  }, [year, isAdmin, t])
 
   // isAdmin 토글 시 캐시 무효화
   useEffect(() => {
@@ -97,21 +101,21 @@ export default function PostingHeatmap({
         window.matchMedia?.('(hover: hover)').matches
 
       if (supportsHover) {
-        router.push(`/?date=${cell.date}`)
+        router.push(localePath(locale, `/?date=${cell.date}`))
         return
       }
 
       // 모바일: 동일 셀 두 번째 탭에서만 라우팅
       if (lastTappedRef.current === cell.date) {
         lastTappedRef.current = null
-        router.push(`/?date=${cell.date}`)
+        router.push(localePath(locale, `/?date=${cell.date}`))
         return
       }
       lastTappedRef.current = cell.date
       setHoveredCell(cell)
       setHoveredRect(target?.getBoundingClientRect() ?? null)
     },
-    [router],
+    [router, locale],
   )
 
   const availableYears = useMemo(() => {
@@ -132,7 +136,7 @@ export default function PostingHeatmap({
   const isYearEmpty = !!data && data.totalPosts === 0 && !isBlogEmpty
 
   return (
-    <section className={className} aria-label="포스팅 활동 잔디">
+    <section className={className} aria-label={t('heatmap.aria')}>
       <div
         className="flex flex-col-reverse gap-3 sm:flex-row sm:gap-6"
         onMouseLeave={handleLeave}
@@ -162,10 +166,10 @@ export default function PostingHeatmap({
             {isBlogEmpty && (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-background/80">
                 <p className="text-sm font-semibold text-foreground">
-                  여기 잔디는 글과 함께 자라요
+                  {t('heatmap.emptyTitle')}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  첫 글을 작성하면 이 영역이 채워져요
+                  {t('heatmap.emptySub')}
                 </p>
               </div>
             )}

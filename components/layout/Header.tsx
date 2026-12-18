@@ -2,16 +2,19 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import LocaleLink from '@/components/common/LocaleLink'
+import LanguageSwitcher from './LanguageSwitcher'
+import { useT } from '@/lib/i18n/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useRef, useState } from 'react'
 
 const NAV = [
-  { href: '/', label: '홈' },
-  { href: '/career', label: '프로필' },
-  { href: '/projects', label: '놀이터' },
-  { href: '/inspirations', label: '영감' },
-  { href: '/search', label: '검색' },
-]
+  { href: '/', label: 'nav.home' },
+  { href: '/career', label: 'nav.profile' },
+  { href: '/projects', label: 'nav.playground' },
+  { href: '/inspirations', label: 'nav.inspirations' },
+  { href: '/search', label: 'nav.search' },
+] as const
 
 function Sep() {
   return <span aria-hidden="true" className="text-border">|</span>
@@ -19,6 +22,7 @@ function Sep() {
 
 export default function Header() {
   const router = useRouter()
+  const t = useT()
   const { user, isAuthenticated, isAdmin, logout } = useAuth()
   const [logoClickCount, setLogoClickCount] = useState(0)
   const lastClickTimeRef = useRef<number>(0)
@@ -48,24 +52,24 @@ export default function Header() {
   return (
     <header className="w-full border-b border-border">
       <div className="mx-auto w-full max-w-content px-4 pt-8 pb-3">
-        <Link
+        <LocaleLink
           href="/"
           onClick={handleLogoClick}
           className="select-none text-2xl font-bold text-foreground visited:text-foreground hover:text-link"
         >
-          다미파파의 블로그
-        </Link>
+          {t('site.title')}
+        </LocaleLink>
 
         <nav className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           {NAV.map((item, i) => (
             <span key={item.href} className="flex items-center gap-x-2">
               {i > 0 && <Sep />}
-              <Link
+              <LocaleLink
                 href={item.href}
                 className="text-foreground visited:text-foreground hover:text-link"
               >
-                {item.label}
-              </Link>
+                {t(item.label)}
+              </LocaleLink>
             </span>
           ))}
 
@@ -107,11 +111,13 @@ export default function Header() {
                 onClick={logout}
                 className="text-foreground hover:text-link"
               >
-                로그아웃
+                {t('header.logout')}
               </button>
             </>
           )}
         </nav>
+
+        <LanguageSwitcher />
       </div>
     </header>
   )

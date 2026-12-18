@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { format } from 'date-fns'
 import { BlogDashboardData, PostSummary } from '@/types'
 import { getPosts } from '@/services/api'
+import LocaleLink from '@/components/common/LocaleLink'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { formatNumber } from '@/lib/i18n/format'
 
 interface BlogDashboardProps {
   data: BlogDashboardData
@@ -26,18 +28,20 @@ function groupByYear(posts: PostSummary[]): Array<[string, PostSummary[]]> {
 }
 
 function ArchiveRow({ post }: { post: PostSummary }) {
+  const t = useT()
+  const locale = useLocale()
   return (
     <li className="flex gap-3 py-1.5 text-[0.95rem] leading-relaxed">
       <span className="shrink-0 tabular-nums text-muted-foreground">
         {format(new Date(post.createdAt), 'MM.dd')}
       </span>
       <span className="min-w-0">
-        <Link
+        <LocaleLink
           href={`/posts/${post.id}`}
           className="text-foreground underline visited:text-link-visited hover:text-link"
         >
           {post.title}
-        </Link>
+        </LocaleLink>
         <span className="ml-2 whitespace-nowrap text-sm text-muted-foreground">
           {post.categoryName && (
             <>
@@ -45,7 +49,7 @@ function ArchiveRow({ post }: { post: PostSummary }) {
               <span aria-hidden="true" className="mx-1 text-border">·</span>
             </>
           )}
-          조회 {post.viewCount.toLocaleString()}
+          {t('common.viewCount', { count: formatNumber(locale, post.viewCount) })}
         </span>
       </span>
     </li>
@@ -55,6 +59,8 @@ function ArchiveRow({ post }: { post: PostSummary }) {
 const PAGE_SIZE = 10
 
 export default function BlogDashboard({ data }: BlogDashboardProps) {
+  const t = useT()
+  const locale = useLocale()
   const [posts, setPosts] = useState<PostSummary[]>(data.recentPosts)
   const [loading, setLoading] = useState(false)
   const [hasMore, setHasMore] = useState(data.totalPosts > data.recentPosts.length)
@@ -65,7 +71,7 @@ export default function BlogDashboard({ data }: BlogDashboardProps) {
       // ponytail: 매번 처음부터 다시 받는다. getPosts는 오프셋이 아니라 페이지 단위라,
       // 초기 목록 길이(대시보드 API가 정하는 값)가 PAGE_SIZE의 배수가 아니면
       // 페이지 인덱스 계산이 글을 건너뛴다. 글이 수백 편을 넘어가면 커서 페이징으로 바꿀 것.
-      const result = await getPosts(0, posts.length + PAGE_SIZE, undefined, 'recent')
+      const result = await getPosts(0, posts.length + PAGE_SIZE, undefined, 'recent', undefined, locale)
       const existingIds = new Set(posts.map((p) => p.id))
       const newPosts = result.content.filter((p) => !existingIds.has(p.id))
       setPosts([...posts, ...newPosts])
@@ -82,17 +88,17 @@ export default function BlogDashboard({ data }: BlogDashboardProps) {
   return (
     <div>
       <p className="text-sm text-muted-foreground">
-        글 {data.totalPosts.toLocaleString()}편
+        {t('dash.posts', { count: formatNumber(locale, data.totalPosts) })}
         <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-        조회 {data.totalViews.toLocaleString()}
+        {t('common.viewCount', { count: formatNumber(locale, data.totalViews) })}
         <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-        오늘 {data.todayVisitors.toLocaleString()}명
+        {t('dash.today', { count: formatNumber(locale, data.todayVisitors) })}
         <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-        누적 {data.totalVisitors.toLocaleString()}명
+        {t('dash.total', { count: formatNumber(locale, data.totalVisitors) })}
       </p>
 
       {grouped.length === 0 ? (
-        <p className="mt-10 text-sm text-muted-foreground">아직 작성된 글이 없습니다.</p>
+        <p className="mt-10 text-sm text-muted-foreground">{t('dash.empty')}</p>
       ) : (
         <div className="mt-10 space-y-8">
           {grouped.map(([year, yearPosts]) => (
@@ -116,7 +122,7 @@ export default function BlogDashboard({ data }: BlogDashboardProps) {
             disabled={loading}
             className="text-sm text-link hover:underline disabled:text-muted-foreground"
           >
-            {loading ? '불러오는 중...' : '더보기 »'}
+            {loading ? t('common.loading') : t('dash.more')}
           </button>
         </p>
       )}

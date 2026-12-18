@@ -1,20 +1,23 @@
 'use client'
 
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
 import { ProjectListItem } from '@/types'
-import { generateIconText, getStatusColor, getStatusLabel } from '@/utils/korean'
+import { generateIconText, getStatusColor } from '@/utils/korean'
+import { useT } from '@/lib/i18n/client'
+import { statusLabel } from '@/lib/i18n/format'
 
 interface ProjectCardProps {
   project: ProjectListItem
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
+  const t = useT()
   const iconText = generateIconText(project.title)
   const statusColor = getStatusColor(project.status)
-  const statusLabel = getStatusLabel(project.status)
+  const statusText = statusLabel(t, project.status)
 
   return (
-    <Link href={`/projects/${project.slug}`}>
+    <LocaleLink href={`/projects/${project.slug}`}>
       <div className="group flex flex-col items-center space-y-2 p-3 hover:bg-muted cursor-pointer">
         {/* 앱 아이콘 */}
         <div className="relative">
@@ -41,7 +44,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           <div 
             className="absolute -top-1 -right-1 w-5 h-5 sm:w-6 sm:h-6 border border-border"
             style={{ backgroundColor: statusColor }}
-            title={statusLabel}
+            title={statusText}
           />
         </div>
 
@@ -66,10 +69,10 @@ export default function ProjectCard({ project }: ProjectCardProps) {
             className="px-2 py-1 text-xs font-medium border border-border"
             style={{ backgroundColor: statusColor }}
           >
-            {statusLabel}
+            {statusText}
           </span>
         </div>
       </div>
-    </Link>
+    </LocaleLink>
   )
 }

@@ -1,22 +1,27 @@
 'use client'
 
 import { PostDetail as PostDetailType } from '@/types'
-import { formatFullDate } from '@/utils/date'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { useRouter } from 'next/navigation'
 import { deletePost } from '@/services/api'
+import LocaleLink from '@/components/common/LocaleLink'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { HTML_LANG, localePath } from '@/lib/i18n/config'
+import { formatFullDate, formatNumber, formatReadingTime } from '@/lib/i18n/format'
 import { Button } from '@/components/ui/button'
 import OptimizedImage from '@/components/common/OptimizedImage'
 import MermaidDiagram from '@/components/projects/MermaidDiagram'
 import PostReactions from './PostReactions'
 import PostShare from './PostShare'
-import { calculateReadingTime, formatReadingTime } from '@/utils/readingTime'
+import { calculateReadingTime } from '@/utils/readingTime'
 
 interface PostDetailProps {
+  // 서버가 현재 언어에 맞춰 고른 글. translated 면 제목·본문이 번역문, missing 이면 번역이 없어 한국어 원문이다.
   post: PostDetailType
+  notice?: 'translated' | 'missing'
 }
 
 // YouTube iframe renderer component
@@ -56,12 +61,15 @@ const YoutubeEmbed = ({ src }: { src: string }) => {
   )
 }
 
-export default function PostDetail({ post }: PostDetailProps) {
+export default function PostDetail({ post, notice }: PostDetailProps) {
   const { isAdmin } = useAuth()
   const router = useRouter()
-  
+  const t = useT()
+  const locale = useLocale()
+  const { title, content } = post
+
   // 읽기 시간 계산
-  const readingTime = calculateReadingTime(post.content)
+  const readingTime = calculateReadingTime(content)
 
   const handleDelete = async () => {
     if (!confirm(`"${post.title}" 포스트를 삭제하시겠습니까?`)) {
@@ -71,7 +79,7 @@ export default function PostDetail({ post }: PostDetailProps) {
     try {
       await deletePost(post.id)
       alert('포스트가 삭제되었습니다')
-      router.push('/')
+      router.push(localePath(locale, '/'))
     } catch (error) {
       console.error('포스트 삭제 실패:', error)
       alert('포스트 삭제에 실패했습니다')
@@ -79,29 +87,29 @@ export default function PostDetail({ post }: PostDetailProps) {
   }
 
   return (
-    <article>
+    <article lang={notice === 'translated' ? HTML_LANG[locale] : 'ko'}>
       <header className="border-b border-border pb-6">
         <h1 className="text-2xl font-bold leading-snug">
-          {post.title}
+          {title}
         </h1>
 
         <p className="mt-3 text-sm text-muted-foreground">
           {post.author.name}
           <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-          {formatFullDate(post.createdAt)}
+          {formatFullDate(locale, post.createdAt)}
           <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-          조회 {post.viewCount.toLocaleString()}
+          {t('common.viewCount', { count: formatNumber(locale, post.viewCount) })}
           <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-          {formatReadingTime(readingTime)}
+          {formatReadingTime(t, readingTime)}
           {post.category && (
             <>
               <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-              <Link
+              <LocaleLink
                 href={`/categories/${post.category.slug}`}
                 className="text-muted-foreground underline visited:text-muted-foreground hover:text-link"
               >
                 {post.category.name}
-              </Link>
+              </LocaleLink>
             </>
           )}
         </p>
@@ -110,7 +118,7 @@ export default function PostDetail({ post }: PostDetailProps) {
           <p className="mt-1 text-xs text-muted-foreground">
             {post.isPrivate && isAdmin && <span className="text-destructive">[비공개]</span>}
             {post.createdAt !== post.updatedAt && (
-              <span className="ml-1">(수정됨: {formatFullDate(post.updatedAt)})</span>
+              <span className="ml-1">{t('post.edited', { date: formatFullDate(locale, post.updatedAt) })}</span>
             )}
           </p>
         ) : null}
@@ -118,14 +126,20 @@ export default function PostDetail({ post }: PostDetailProps) {
         {post.tags && post.tags.length > 0 && (
           <p className="mt-2 text-sm">
             {post.tags.map((tag) => (
-              <Link
+              <LocaleLink
                 key={tag}
                 href={`/?tag=${tag}`}
                 className="mr-2 underline text-muted-foreground visited:text-link-visited hover:text-link"
               >
                 #{tag}
-              </Link>
+              </LocaleLink>
             ))}
+          </p>
+        )}
+
+        {notice && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            {t(notice === 'translated' ? 'post.noticeTranslated' : 'post.noticeNotTranslated')}
           </p>
         )}
 
@@ -144,6 +158,8 @@ export default function PostDetail({ post }: PostDetailProps) {
             <ReactMarkdown 
               remarkPlugins={[remarkGfm]}
               components={{
+                // 브라우저 번역기가 코드를 번역하지 않도록 (translate 속성은 자식에 상속됨)
+                pre: ({ node, ...props }: any) => <pre translate="no" {...props} />,
                 code: ({ node, inline, className, children, ...props }: any) => {
                   const match = /language-(\w+)/.exec(className || '')
                   const language = match ? match[1] : ''
@@ -159,7 +175,7 @@ export default function PostDetail({ post }: PostDetailProps) {
                   
                   // 일반 코드 블록은 기본 렌더링
                   return (
-                    <code className={className} {...props}>
+                    <code className={className} translate="no" {...props}>
                       {children}
                     </code>
                   )
@@ -220,12 +236,12 @@ export default function PostDetail({ post }: PostDetailProps) {
                 },
               }}
             >
-              {post.content}
+              {content}
             </ReactMarkdown>
           </div>
 
           {/* 공유하기 버튼 */}
-          <PostShare postId={post.id} postTitle={post.title} />
+          <PostShare postId={post.id} postTitle={title} />
 
           {/* 좋아요/싫어요 버튼 */}
           <PostReactions postId={post.id} />

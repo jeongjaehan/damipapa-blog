@@ -12,8 +12,3 @@ export const formatDate = (dateString: string): string => {
 
   return format(date, 'yyyy.MM.dd', { locale: ko })
 }
-
-export const formatFullDate = (dateString: string): string => {
-  return format(new Date(dateString), 'yyyy년 MM월 dd일 HH:mm', { locale: ko })
-}
-

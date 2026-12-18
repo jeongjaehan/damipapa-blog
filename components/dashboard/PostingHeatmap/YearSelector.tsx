@@ -1,5 +1,7 @@
 'use client'
 
+import { useT } from '@/lib/i18n/client'
+
 interface YearSelectorProps {
   years: number[] // 내림차순
   current: number
@@ -13,10 +15,11 @@ export default function YearSelector({
   onChange,
   className = '',
 }: YearSelectorProps) {
+  const t = useT()
   return (
     <div
       role="tablist"
-      aria-label="연도 선택"
+      aria-label={t('heatmap.yearSelect')}
       className={`flex gap-1 text-sm flex-row overflow-x-auto sm:flex-col sm:overflow-visible sm:gap-0.5 ${className}`}
     >
       {years.map((y) => {

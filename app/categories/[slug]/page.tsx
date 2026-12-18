@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { localePath } from '@/lib/i18n/config'
 import { getCategoryTree, getCategoryPosts } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { 
@@ -29,6 +31,8 @@ export default function CategoryPage() {
   const params = useParams()
   const router = useRouter()
   const { isAdmin } = useAuth()
+  const t = useT()
+  const locale = useLocale()
   const slug = params.slug as string
   
   const [categoryData, setCategoryData] = useState<CategoryTreeType | null>(null)
@@ -50,7 +54,7 @@ export default function CategoryPage() {
       try {
         const [categories, categoryResponse] = await Promise.all([
           getCategoryTree(isAdmin),
-          getCategoryPosts(slug, 0, 10),
+          getCategoryPosts(slug, 0, 10, locale),
         ])
         setCategoryData(categories)
         setCategory(categoryResponse.category as CategoryWithAncestors)
@@ -62,18 +66,18 @@ export default function CategoryPage() {
         console.error('카테고리 데이터 로딩 실패:', error)
         // 403 에러 처리
         if (error.response?.status === 403) {
-          setError('접근 권한이 없습니다')
+          setError(t('cat.errForbidden'))
         } else if (error.response?.status === 404) {
-          setError('카테고리를 찾을 수 없습니다')
+          setError(t('cat.errNotFound'))
         } else {
-          setError('데이터를 불러오는데 실패했습니다')
+          setError(t('cat.errLoad'))
         }
       } finally {
         setLoading(false)
       }
     }
     loadData()
-  }, [slug, isAdmin])
+  }, [slug, isAdmin, locale, t])
 
   // 추가 포스트 로드
   const loadMorePosts = async () => {
@@ -82,7 +86,7 @@ export default function CategoryPage() {
     setIsLoadingMore(true)
     try {
       const nextPage = currentPage + 1
-      const response = await getCategoryPosts(slug, nextPage, 10)
+      const response = await getCategoryPosts(slug, nextPage, 10, locale)
       setPosts((prev) => [...prev, ...response.posts.content])
       setHasMore(!response.posts.last)
       setCurrentPage(nextPage)
@@ -124,23 +128,28 @@ export default function CategoryPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <div className="border border-destructive p-4 text-center">
-          <p className="mb-2 text-sm font-bold text-destructive">[비공개]</p>
+          <p className="mb-2 text-sm font-bold text-destructive">{t('common.private')}</p>
           <h1 className="text-2xl font-bold text-destructive mb-2">
             {error}
           </h1>
           <p className="text-destructive/80 mb-6">
-            이 카테고리에 접근할 수 없습니다.
+            {t('cat.errCannotAccess')}
           </p>
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push(localePath(locale, '/'))}
             className="text-link hover:underline"
           >
-            홈으로 돌아가기
+            {t('common.backHomePlain')}
           </button>
         </div>
       </div>
     )
   }
+
+  // 미분류는 API 가 한국어 이름·설명을 주므로 화면 언어로 바꾼다. 일반 카테고리 이름은 사용자 데이터라 그대로 둔다.
+  const isUncategorized = slug === 'uncategorized'
+  const categoryName = isUncategorized ? t('cat.uncategorized') : category?.name || t('cat.uncategorized')
+  const categoryDescription = isUncategorized ? t('cat.uncategorizedDesc') : category?.description
 
   return (
     <div>
@@ -149,31 +158,31 @@ export default function CategoryPage() {
         <main className="flex-1 min-w-0">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6 flex-wrap">
-            <Link
+            <LocaleLink
               href="/"
               className="hover:text-link"
             >
-              홈
-            </Link>
+              {t('nav.home')}
+            </LocaleLink>
             {/* 상위 카테고리 경로 (ancestors) */}
             {category?.ancestors && category.ancestors.length > 0 && (
               <>
                 {category.ancestors.map((ancestor) => (
                   <span key={ancestor.id} className="flex items-center gap-2">
                     <span aria-hidden="true">/</span>
-                    <Link
+                    <LocaleLink
                       href={`/categories/${ancestor.slug}`}
                       className="hover:text-link"
                     >
                       {ancestor.name}
-                    </Link>
+                    </LocaleLink>
                   </span>
                 ))}
               </>
             )}
             <span aria-hidden="true">/</span>
             <span className="text-foreground font-medium">
-              {category?.name || '미분류'}
+              {categoryName}
             </span>
           </nav>
 
@@ -181,14 +190,14 @@ export default function CategoryPage() {
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
               <h1 className="text-2xl font-bold text-foreground">
-                {category?.name || '미분류'}
+                {categoryName}
               </h1>
             </div>
-            {category?.description && (
-              <p className="text-muted-foreground mt-2">{category.description}</p>
+            {categoryDescription && (
+              <p className="text-muted-foreground mt-2">{categoryDescription}</p>
             )}
             <p className="text-sm text-muted-foreground mt-2">
-              총 {totalElements}개의 포스트
+              {t('cat.totalPosts', { count: totalElements })}
             </p>
           </div>
 
@@ -206,7 +215,7 @@ export default function CategoryPage() {
 
           {/* Intersection Observer 트리거 */}
           <div ref={observerTarget} className="h-20 flex items-center justify-center">
-            {isLoadingMore && <p className="py-8 text-center text-sm text-muted-foreground">불러오는 중...</p>}
+            {isLoadingMore && <p className="py-8 text-center text-sm text-muted-foreground">{t('common.loading')}</p>}
           </div>
         </main>
 

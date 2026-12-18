@@ -2,7 +2,10 @@
 
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { localePath } from '@/lib/i18n/config'
+import { formatYmd } from '@/lib/i18n/format'
 import { getCategoryTree, getBlogDashboard, getPosts } from '@/services/api'
 import { CategoryTree as CategoryTreeType, BlogDashboardData, PostSummary, PageResponse } from '@/types'
 import { useAuth } from '@/contexts/AuthContext'
@@ -12,28 +15,23 @@ import BlogDashboard from '@/components/dashboard/BlogDashboard'
 import PostingHeatmap from '@/components/dashboard/PostingHeatmap'
 import PostList from '@/components/post/PostList'
 
-function formatDateBadge(date: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date
-  const [y, m, d] = date.split('-')
-  return `${y}년 ${Number(m)}월 ${Number(d)}일`
-}
-
 function PopularList({ posts }: { posts: PostSummary[] }) {
+  const t = useT()
   if (posts.length === 0) return null
 
   return (
     <section>
-      <h3 className="border-b border-border pb-1 text-sm font-bold">인기 글</h3>
+      <h3 className="border-b border-border pb-1 text-sm font-bold">{t('home.popular')}</h3>
       <ol className="mt-2 space-y-1.5 text-sm">
         {posts.slice(0, 5).map((post, i) => (
           <li key={post.id} className="flex gap-2">
             <span className="shrink-0 tabular-nums text-muted-foreground">{i + 1}.</span>
-            <Link
+            <LocaleLink
               href={`/posts/${post.id}`}
               className="text-foreground underline visited:text-link-visited hover:text-link"
             >
               {post.title}
-            </Link>
+            </LocaleLink>
           </li>
         ))}
       </ol>
@@ -50,6 +48,8 @@ interface HomeProps {
 function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const t = useT()
+  const locale = useLocale()
   const { isAdmin } = useAuth()
   const tag = searchParams.get('tag')
   const dateParam = searchParams.get('date')
@@ -72,7 +72,7 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
       try {
         const [categories, dashboard] = await Promise.all([
           getCategoryTree(isAdmin), // 관리자면 비공개 카테고리도 포함
-          getBlogDashboard(isAdmin), // 관리자면 비공개 포스트도 포함
+          getBlogDashboard(isAdmin, locale), // 관리자면 비공개 포스트도 포함
         ])
         setCategoryData(categories)
         setDashboardData(dashboard)
@@ -83,7 +83,7 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
       }
     }
     loadData()
-  }, [isAdmin, hasInitial])
+  }, [isAdmin, hasInitial, locale])
 
   // 태그 / 날짜 필터링 시 포스트 로드
   useEffect(() => {
@@ -91,7 +91,7 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
       const loadFilteredPosts = async () => {
         setTagLoading(true)
         try {
-          const data = await getPosts(0, 10, tag || undefined, undefined, dateParam || undefined)
+          const data = await getPosts(0, 10, tag || undefined, undefined, dateParam || undefined, locale)
           setTagPosts(data.content)
           setHasMore(!data.last)
           setCurrentPage(0)
@@ -103,7 +103,7 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
       }
       loadFilteredPosts()
     }
-  }, [tag, dateParam])
+  }, [tag, dateParam, locale])
 
   if (loading) {
     return <Loading />
@@ -111,11 +111,11 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
 
   // 태그 / 날짜 필터링 모드
   if (tag || dateParam) {
-    const filterTitle = dateParam ? '날짜별 글 모음' : '태그 검색 결과'
-    const filterBadge = dateParam ? formatDateBadge(dateParam) : `#${tag}`
+    const filterTitle = dateParam ? t('home.dateFilterTitle') : t('home.tagFilterTitle')
+    const filterBadge = dateParam ? formatYmd(locale, dateParam) : `#${tag}`
     const emptyMessage = dateParam
-      ? `${filterBadge}에 작성된 공개 글이 없어요`
-      : '검색 결과가 없어요'
+      ? t('home.noPostsOnDate', { date: filterBadge })
+      : t('home.noResults')
 
     return (
       <div>
@@ -125,10 +125,10 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
         </h1>
         <p className="mt-1 text-sm">
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push(localePath(locale, '/'))}
             className="text-link hover:underline"
           >
-            « 홈으로 돌아가기
+            {t('common.backHome')}
           </button>
         </p>
 
@@ -167,7 +167,7 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
   // 기본 대시보드 모드
   return (
     <div>
-      <h1 className="text-2xl font-bold">다미파파의 블로그</h1>
+      <h1 className="text-2xl font-bold">{t('site.title')}</h1>
 
       {dashboardData && <BlogDashboard data={dashboardData} />}
 
@@ -184,8 +184,8 @@ function HomeContent({ initialCategories, initialDashboard }: HomeProps) {
       </aside>
 
       <section className="mt-12 border-t border-border pt-6">
-        <h2 className="text-base font-bold">포스팅 잔디</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">글을 쓴 날만큼 잔디가 자라요</p>
+        <h2 className="text-base font-bold">{t('home.heatmapTitle')}</h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t('home.heatmapSubtitle')}</p>
         <div className="mt-4">
           <PostingHeatmap isAdmin={isAdmin} />
         </div>

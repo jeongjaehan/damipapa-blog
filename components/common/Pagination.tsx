@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useT } from '@/lib/i18n/client'
 
 interface PaginationProps {
   currentPage: number
@@ -10,6 +11,7 @@ interface PaginationProps {
 export default function Pagination({ currentPage, totalPages }: PaginationProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = useT()
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -53,7 +55,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
         disabled={currentPage === 0}
         className="px-2 py-1 text-link hover:underline disabled:text-muted-foreground disabled:no-underline"
       >
-        « 이전
+        {t('common.prev')}
       </button>
 
       {renderPageNumbers()}
@@ -63,7 +65,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
         disabled={currentPage === totalPages - 1}
         className="px-2 py-1 text-link hover:underline disabled:text-muted-foreground disabled:no-underline"
       >
-        다음 »
+        {t('common.next')}
       </button>
     </div>
   )

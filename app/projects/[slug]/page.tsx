@@ -2,7 +2,9 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { getProject, getAllProjectSlugs } from '@/utils/projects'
 import ProjectDetail from '@/components/projects/ProjectDetail'
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
+import { getT } from '@/lib/i18n/server'
+import { OG_LOCALE } from '@/lib/i18n/config'
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>
@@ -16,21 +18,23 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params
   const project = await getProject(slug)
+  const { locale, t } = await getT()
   
   if (!project) {
     return {
-      title: '프로젝트를 찾을 수 없습니다',
+      title: t('proj.notFound'),
     }
   }
 
   return {
-    title: `${project.title} | 사이드 프로젝트 | 다미파파의 블로그`,
+    title: `${t('proj.detailTitle', { title: project.title })} | ${t('site.title')}`,
     description: project.description,
-    keywords: `${project.title}, ${project.category}, ${project.tech_stack.join(', ')}, 사이드 프로젝트`,
+    keywords: t('proj.detailKeywords', { title: project.title, category: project.category, stack: project.tech_stack.join(', ') }),
     openGraph: {
       title: project.title,
       description: project.description,
       type: 'article',
+      locale: OG_LOCALE[locale],
       url: `https://damipapa.com/projects/${slug}`,
     },
   }
@@ -39,6 +43,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params
   const project = await getProject(slug)
+  const { t } = await getT()
 
   if (!project) {
     notFound()
@@ -48,9 +53,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <div className="px-4 py-4">
       {/* 뒤로 가기 버튼 */}
       <div className="mb-4 sm:mb-6">
-        <Link href="/projects" className="text-sm text-link hover:underline sm:text-base">
-          « 목록으로
-        </Link>
+        <LocaleLink href="/projects" className="text-sm text-link hover:underline sm:text-base">
+          {t('proj.back')}
+        </LocaleLink>
       </div>
 
       {/* 프로젝트 상세 정보 */}

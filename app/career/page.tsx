@@ -8,16 +8,19 @@ import CareerTimeline from '@/components/career/CareerTimeline'
 import { Button } from '@/components/ui/button'
 import Loading from '@/components/common/Loading'
 import Link from 'next/link'
+import { useLocale, useT } from '@/lib/i18n/client'
 
 export default function CareerPage() {
   const { isAdmin } = useAuth()
+  const t = useT()
+  const locale = useLocale()
   const [data, setData] = useState<CareerData | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        const careerData = await getCareerData()
+        const careerData = await getCareerData(locale)
         setData(careerData)
       } catch (error) {
         console.error('경력 로딩 실패:', error)
@@ -27,7 +30,7 @@ export default function CareerPage() {
     }
 
     loadData()
-  }, [])
+  }, [locale])
 
   if (loading) {
     return <Loading />
@@ -37,7 +40,7 @@ export default function CareerPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-8">
         <div className="border border-border p-6 text-center text-muted-foreground">
-          <p>경력 정보를 불러올 수 없습니다.</p>
+          <p>{t('career.loadFail')}</p>
         </div>
       </div>
     )
@@ -45,7 +48,7 @@ export default function CareerPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-10">
-      <h1 className="text-2xl font-bold">프로필</h1>
+      <h1 className="text-2xl font-bold">{t('career.title')}</h1>
 
       {/* Admin button */}
       {isAdmin && (
@@ -60,7 +63,7 @@ export default function CareerPage() {
 
       {data.careers.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground">
-          <p>등록된 경력이 없습니다.</p>
+          <p>{t('career.empty')}</p>
         </div>
       ) : (
         <div id="career-content">

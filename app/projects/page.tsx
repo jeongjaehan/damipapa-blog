@@ -2,30 +2,36 @@ import { getProjectsList } from '@/utils/projects'
 import ProjectGrid from '@/components/projects/ProjectGrid'
 import { Card } from '@/components/ui/card'
 import { Metadata } from 'next'
+import { getT } from '@/lib/i18n/server'
+import { OG_LOCALE } from '@/lib/i18n/config'
 
-export const metadata: Metadata = {
-  title: '놀이터 | 다미파파의 블로그',
-  description: '떠오른 아이디어를 실제 프로덕트로 만드는 것을 좋아합니다.',
-  keywords: '놀이터, 사이트 프로젝트, 개발 프로젝트, 포트폴리오, 앱 개발, 웹 개발',
-  openGraph: {
-    title: '다미파파의 놀이터',
-    description: '떠오른 아이디어를 실제 프로덕트로 만드는 것을 좋아합니다.',
-    type: 'website',
-    url: 'https://damipapa.com/projects',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getT()
+  return {
+    title: `${t('proj.title')} | ${t('site.title')}`,
+    description: t('proj.intro'),
+    keywords: t('proj.keywords'),
+    openGraph: {
+      title: t('proj.ogTitle'),
+      description: t('proj.intro'),
+      type: 'website',
+      locale: OG_LOCALE[locale],
+      url: 'https://damipapa.com/projects',
+    },
+  }
 }
 
 export default async function ProjectsPage() {
-  const projects = await getProjectsList()
+  const [projects, { t }] = await Promise.all([getProjectsList(), getT()])
 
   return (
     <div className="px-4 py-8">
-      <h1 className="text-2xl font-bold">놀이터</h1>
+      <h1 className="text-2xl font-bold">{t('proj.title')}</h1>
 
       {/* 인트로 문구 */}
       <div className="text-center mb-12">
         <p className="text-xl sm:text-2xl text-muted-foreground font-medium italic max-w-3xl mx-auto leading-relaxed">
-          떠오른 아이디어를 실제 프로덕트로 만드는 것을 좋아합니다
+          {t('proj.intro')}
         </p>
       </div>
 
@@ -34,7 +40,7 @@ export default async function ProjectsPage() {
         <div className="p-6 sm:p-8">
           <div className="mb-6">
             <h2 className="text-xl font-semibold text-foreground mb-2">
-              다양한 프로젝트들을 둘러보세요
+              {t('proj.browse')}
             </h2>
           </div>
           
@@ -46,7 +52,7 @@ export default async function ProjectsPage() {
       <div className="text-center mt-12">
         <div className="inline-flex items-center gap-2 px-4 py-2">
           <span className="text-sm text-muted-foreground">
-            새로운 프로젝트가 계속 추가될 예정입니다
+            {t('proj.more')}
           </span>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, ZoomIn } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useT } from '@/lib/i18n/client'
 
 interface ImageViewerModalProps {
   src: string
@@ -13,6 +14,7 @@ interface ImageViewerModalProps {
 }
 
 export default function ImageViewerModal({ src, alt, isOpen, onClose }: ImageViewerModalProps) {
+  const t = useT()
   const [mounted, setMounted] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -68,7 +70,7 @@ export default function ImageViewerModal({ src, alt, isOpen, onClose }: ImageVie
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
-      aria-label="이미지 확대 보기"
+      aria-label={t('image.open')}
     >
       {/* 닫기 버튼 */}
       <Button
@@ -76,7 +78,7 @@ export default function ImageViewerModal({ src, alt, isOpen, onClose }: ImageVie
         size="sm"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 text-white hover:bg-white/20 rounded-full w-10 h-10 p-0"
-        aria-label="이미지 뷰어 닫기"
+        aria-label={t('image.close')}
       >
         <X className="w-5 h-5" />
       </Button>
@@ -94,8 +96,8 @@ export default function ImageViewerModal({ src, alt, isOpen, onClose }: ImageVie
         {error && (
           <div className="text-white text-center p-8">
             <ZoomIn className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg mb-2">이미지를 불러올 수 없습니다</p>
-            <p className="text-sm text-gray-300">다시 시도해주세요</p>
+            <p className="text-lg mb-2">{t('image.failed')}</p>
+            <p className="text-sm text-gray-300">{t('image.retry')}</p>
           </div>
         )}
 

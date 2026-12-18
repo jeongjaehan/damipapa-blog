@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
 import { readCareerData } from '@/lib/career'
+import { getT } from '@/lib/i18n/server'
+import { OG_LOCALE, localePath } from '@/lib/i18n/config'
 
 async function getCareerData() {
   try {
@@ -19,33 +21,36 @@ async function getCareerData() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getCareerData()
-  const profileName = data.profile?.name || '다미파파'
-  const profileBio = data.profile?.bio || 'Senior Developer'
-  
+  const [data, { locale, t }] = await Promise.all([getCareerData(), getT()])
+  const name = data.profile?.name || t('site.author')
+  const bio = data.profile?.bio || 'Senior Developer'
+  const title = t('career.metaTitle', { name })
+  const ogDescription = t('career.ogDescription', { name, bio })
+
   return {
-    title: `${profileName} 프로필 | 다미파파의 블로그`,
-    description: `${profileName}의 개발 경력과 프로필을 확인하세요. ${profileBio}로서의 성장 과정과 주요 프로젝트 경험을 소개합니다.`,
-    keywords: `${profileName}, 프로필, 개발자, ${profileBio}, 경력, 이력서`,
+    title: `${title} | ${t('site.title')}`,
+    description: t('career.metaDescription', { name, bio }),
+    keywords: t('career.metaKeywords', { name, bio }),
     openGraph: {
-      title: `${profileName} 프로필`,
-      description: `${profileBio} ${profileName}의 개발 경력과 프로젝트 경험을 확인하세요.`,
+      title,
+      description: ogDescription,
       type: 'profile',
-      url: 'https://damipapa.com/career',
-      siteName: '다미파파의 블로그',
+      locale: OG_LOCALE[locale],
+      url: `https://damipapa.com${localePath(locale, '/career')}`,
+      siteName: t('site.title'),
       images: [
         {
           url: data.profile?.avatar || 'https://damipapa.com/og-career.jpg',
           width: 1200,
           height: 630,
-          alt: `${profileName} 프로필`,
+          alt: title,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${profileName} 프로필`,
-      description: `${profileBio} ${profileName}의 개발 경력과 프로젝트 경험을 확인하세요.`,
+      title,
+      description: ogDescription,
       images: [data.profile?.avatar || 'https://damipapa.com/og-career.jpg'],
     },
   }

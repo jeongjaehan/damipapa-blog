@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ImageIcon, ZoomIn } from 'lucide-react'
 import ImageViewerModal from './ImageViewerModal'
+import { useT } from '@/lib/i18n/client'
 
 interface OptimizedImageProps {
   src: string
@@ -27,6 +28,7 @@ export default function OptimizedImage({
   onLoad,
   onError
 }: OptimizedImageProps) {
+  const t = useT()
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -59,7 +61,7 @@ export default function OptimizedImage({
       <div className={`flex items-center justify-center bg-muted text-muted-foreground ${className}`}>
         <div className="text-center p-4">
           <ImageIcon className="w-8 h-8 mx-auto mb-2 opacity-50" />
-          <p className="text-sm">이미지를 불러올 수 없습니다</p>
+          <p className="text-sm">{t('image.failed')}</p>
         </div>
       </div>
     )

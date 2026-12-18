@@ -1,7 +1,10 @@
 'use client'
 
 import { Project, ProjectLinks } from '@/types'
-import { generateIconText, getStatusColor, getStatusLabel } from '@/utils/korean'
+import { generateIconText, getStatusColor } from '@/utils/korean'
+import { useLocale, useT } from '@/lib/i18n/client'
+import { formatAgo, statusLabel } from '@/lib/i18n/format'
+import { INTL_TAG } from '@/lib/i18n/config'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -9,17 +12,17 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import MermaidDiagram from './MermaidDiagram'
 import AppStoreLinks from './AppStoreLinks'
-import { formatDistanceToNow } from 'date-fns'
-import { ko } from 'date-fns/locale'
 
 interface ProjectDetailProps {
   project: Project
 }
 
 export default function ProjectDetail({ project }: ProjectDetailProps) {
+  const t = useT()
+  const locale = useLocale()
   const iconText = generateIconText(project.title)
   const statusColor = getStatusColor(project.status)
-  const statusLabel = getStatusLabel(project.status)
+  const statusText = statusLabel(t, project.status)
 
   // 마크다운 컴포넌트 정의
   const markdownComponents = {
@@ -60,7 +63,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
         return (
           <div className="my-3 sm:my-4 -mx-2 sm:mx-0 overflow-hidden">
             <pre className="bg-muted border border-border p-4 overflow-x-auto text-sm max-w-full">
-              <code className={`${className} block max-w-full overflow-x-auto whitespace-pre-wrap break-words text-foreground`}>
+              <code translate="no" className={`${className} block max-w-full overflow-x-auto whitespace-pre-wrap break-words text-foreground`}>
                 {children}
               </code>
             </pre>
@@ -69,7 +72,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
       }
       
       return (
-        <code className="bg-muted px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-xs sm:text-sm font-mono break-all max-w-full inline-block text-foreground">
+        <code translate="no" className="bg-muted px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-xs sm:text-sm font-mono break-all max-w-full inline-block text-foreground">
           {children}
         </code>
       )
@@ -125,7 +128,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
                   className="w-fit text-white text-xs sm:text-sm px-2 sm:px-3 py-1 rounded-none"
                   style={{ backgroundColor: statusColor }}
                 >
-                  {statusLabel}
+                  {statusText}
                 </Badge>
               </div>
 
@@ -140,16 +143,13 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
               {/* 메타 정보 */}
               <div className="space-y-2 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0 text-xs sm:text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <span className="flex-shrink-0">태그</span>
+                  <span className="flex-shrink-0">{t('proj.tag')}</span>
                   <span className="break-words">{project.category}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="flex-shrink-0">업데이트</span>
+                  <span className="flex-shrink-0">{t('proj.update')}</span>
                   <span className="break-words">
-                    {formatDistanceToNow(new Date(project.updated_at), {
-                      addSuffix: true,
-                      locale: ko
-                    })} 업데이트
+                    {t('proj.updatedAgo', { ago: formatAgo(locale, project.updated_at) })}
                   </span>
                 </div>
               </div>
@@ -160,7 +160,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
           {project.tech_stack && project.tech_stack.length > 0 && (
             <div className="mb-4 sm:mb-6">
               <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                <span className="text-xs sm:text-sm font-medium text-foreground">기술 스택</span>
+                <span className="text-xs sm:text-sm font-medium text-foreground">{t('proj.stack')}</span>
               </div>
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {project.tech_stack.map((tech, index) => (
@@ -176,7 +176,7 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
           {project.features && project.features.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                <span className="text-xs sm:text-sm font-medium text-foreground">주요 기능</span>
+                <span className="text-xs sm:text-sm font-medium text-foreground">{t('proj.features')}</span>
               </div>
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {project.features.map((feature, index) => (
@@ -221,35 +221,35 @@ export default function ProjectDetail({ project }: ProjectDetailProps) {
           {/* 프로젝트 정보 */}
           <Card className="border-border">
             <div className="p-4 sm:p-6">
-              <h3 className="text-base sm:text-lg font-semibold text-foreground mb-3 sm:mb-4">프로젝트 정보</h3>
+              <h3 className="text-base sm:text-lg font-semibold text-foreground mb-3 sm:mb-4">{t('proj.info')}</h3>
               
               <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <span className="text-muted-foreground font-medium">상태:</span>
+                  <span className="text-muted-foreground font-medium">{t('proj.status')}</span>
                   <Badge
                     className="w-fit text-white text-xs px-2 py-1 rounded-none"
                     style={{ backgroundColor: statusColor }}
                   >
-                    {statusLabel}
+                    {statusText}
                   </Badge>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <span className="text-muted-foreground font-medium">카테고리:</span>
+                  <span className="text-muted-foreground font-medium">{t('proj.category')}</span>
                   <span className="text-foreground break-words">{project.category}</span>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <span className="text-muted-foreground font-medium">시작일:</span>
+                  <span className="text-muted-foreground font-medium">{t('proj.startedAt')}</span>
                   <span className="text-foreground">
-                    {new Date(project.created_at).toLocaleDateString('ko-KR')}
+                    {new Date(project.created_at).toLocaleDateString(INTL_TAG[locale])}
                   </span>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                  <span className="text-muted-foreground font-medium">최근 업데이트:</span>
+                  <span className="text-muted-foreground font-medium">{t('proj.lastUpdated')}</span>
                   <span className="text-foreground">
-                    {new Date(project.updated_at).toLocaleDateString('ko-KR')}
+                    {new Date(project.updated_at).toLocaleDateString(INTL_TAG[locale])}
                   </span>
                 </div>
               </div>

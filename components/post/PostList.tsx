@@ -2,6 +2,7 @@
 
 import { PageResponse, PostSummary } from '@/types'
 import PostCard from './PostCard'
+import { useT } from '@/lib/i18n/client'
 
 interface PostListProps {
   initialData: PageResponse<PostSummary>
@@ -10,6 +11,7 @@ interface PostListProps {
 }
 
 export default function PostList({ initialData, isLoading = false, hasMore = true }: PostListProps) {
+  const t = useT()
   return (
     <div>
       <div className="border-t border-border">
@@ -19,15 +21,15 @@ export default function PostList({ initialData, isLoading = false, hasMore = tru
       </div>
 
       {initialData.content.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">포스트가 없습니다.</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">{t('post.noPosts')}</p>
       )}
 
       {isLoading && (
-        <p className="py-8 text-center text-sm text-muted-foreground">불러오는 중...</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">{t('common.loading')}</p>
       )}
 
       {!hasMore && initialData.content.length > 0 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">더 이상 포스트가 없습니다.</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">{t('post.noMore')}</p>
       )}
     </div>
   )

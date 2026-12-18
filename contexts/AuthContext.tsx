@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { User, LoginRequest } from '@/types'
 import { login as apiLogin, getCurrentUser, logout as apiLogout } from '@/services/api'
 import { trackLogin } from '@/lib/gtag'
+import { localeFromPathname, localePath } from '@/lib/i18n/config'
 
 interface AuthContextType {
   user: User | null
@@ -50,7 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('token')
     setUser(null)
     apiLogout().catch(() => {})
-    window.location.href = '/'
+    window.location.href = localePath(localeFromPathname(window.location.pathname), '/')
   }
 
   const value = {

@@ -68,23 +68,3 @@ export function calculateReadingTime(content: string): number {
   // 최소 1분으로 표시
   return Math.max(1, Math.ceil(totalMinutes))
 }
-
-/**
- * 읽기 시간을 사람이 읽기 좋은 형태로 포맷합니다.
- * @param minutes - 읽기 시간 (분)
- * @returns 포맷된 문자열
- */
-export function formatReadingTime(minutes: number): string {
-  if (minutes < 1) {
-    return '1분 미만'
-  }
-  if (minutes >= 60) {
-    const hours = Math.floor(minutes / 60)
-    const remainingMinutes = minutes % 60
-    if (remainingMinutes === 0) {
-      return `약 ${hours}시간`
-    }
-    return `약 ${hours}시간 ${remainingMinutes}분`
-  }
-  return `약 ${minutes}분`
-}

@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import LocaleLink from '@/components/common/LocaleLink'
 import { CategoryWithChildren } from '@/types'
+import { useT } from '@/lib/i18n/client'
 
 interface CategoryTreeProps {
   categories: CategoryWithChildren[]
@@ -19,6 +20,7 @@ interface CategoryNodeProps {
 }
 
 function CategoryNode({ category, selectedSlug, level = 0, showPrivate = false }: CategoryNodeProps) {
+  const t = useT()
   const [isOpen, setIsOpen] = useState(level < 2) // 기본으로 2 depth까지 열림
   const hasChildren = category.children && category.children.length > 0
   const isSelected = selectedSlug === category.slug
@@ -40,7 +42,7 @@ function CategoryNode({ category, selectedSlug, level = 0, showPrivate = false }
             }}
             className="w-4 shrink-0 text-muted-foreground hover:text-foreground"
             aria-expanded={isOpen}
-            aria-label={isOpen ? '접기' : '펼치기'}
+            aria-label={isOpen ? t('cat.collapse') : t('cat.expand')}
           >
             {isOpen ? '−' : '+'}
           </button>
@@ -48,7 +50,7 @@ function CategoryNode({ category, selectedSlug, level = 0, showPrivate = false }
           <span aria-hidden="true" className="w-4 shrink-0" />
         )}
 
-        <Link
+        <LocaleLink
           href={`/categories/${category.slug}`}
           className={`flex min-w-0 flex-1 items-center gap-1.5 ${
             isSelected
@@ -58,12 +60,12 @@ function CategoryNode({ category, selectedSlug, level = 0, showPrivate = false }
         >
           <span className="truncate">{category.name}</span>
           {category.isPrivate && showPrivate && (
-            <span className="shrink-0 text-xs text-destructive">[비공개]</span>
+            <span className="shrink-0 text-xs text-destructive">{t('common.private')}</span>
           )}
           <span className="ml-auto shrink-0 text-xs text-muted-foreground">
             ({category.postCount})
           </span>
-        </Link>
+        </LocaleLink>
       </div>
 
       {hasChildren && isOpen && (
@@ -89,11 +91,12 @@ export default function CategoryTree({
   selectedSlug,
   showPrivate = false,
 }: CategoryTreeProps) {
+  const t = useT()
   const isUncategorizedSelected = selectedSlug === 'uncategorized'
 
   return (
     <div>
-      <h3 className="border-b border-border pb-1 text-sm font-bold">카테고리</h3>
+      <h3 className="border-b border-border pb-1 text-sm font-bold">{t('cat.title')}</h3>
 
       <div className="mt-2">
         {categories.length > 0 ? (
@@ -106,12 +109,12 @@ export default function CategoryTree({
             />
           ))
         ) : (
-          <p className="py-1 text-sm text-muted-foreground">카테고리가 없습니다.</p>
+          <p className="py-1 text-sm text-muted-foreground">{t('cat.none')}</p>
         )}
 
         {uncategorizedCount > 0 && (
           <div className="mt-2 border-t border-border pt-2">
-            <Link
+            <LocaleLink
               href="/categories/uncategorized"
               className={`flex items-center gap-1.5 py-1 pl-4 text-sm ${
                 isUncategorizedSelected
@@ -119,11 +122,11 @@ export default function CategoryTree({
                   : 'text-foreground visited:text-foreground hover:text-link'
               }`}
             >
-              <span>미분류</span>
+              <span>{t('cat.uncategorized')}</span>
               <span className="ml-auto text-xs text-muted-foreground">
                 ({uncategorizedCount})
               </span>
-            </Link>
+            </LocaleLink>
           </div>
         )}
       </div>
