@@ -44,3 +44,21 @@ export async function localizeTitles<T extends { id: number; title: string; upda
     return t && isFresh(t, { updatedAt: new Date(row.updatedAt) }) ? { ...row, title: t.title } : row
   })
 }
+
+/** 공개 글 여러 편의 "최신 번역이 있는 언어" 를 한 번의 쿼리로. 사이트맵이 쓴다. */
+export async function freshTranslationsByPost(
+  posts: { id: number; updatedAt: Date }[],
+): Promise<Map<number, TargetLocale[]>> {
+  const rows = await prisma.postTranslation.findMany({
+    where: { postId: { in: posts.map((p) => p.id) }, post: await publicPostWhere() },
+    select: { postId: true, lang: true, sourceUpdatedAt: true },
+  })
+  const result = new Map<number, TargetLocale[]>()
+  for (const post of posts) {
+    const langs = TARGET_LOCALES.filter((lang) =>
+      rows.some((r) => r.postId === post.id && r.lang === lang && isFresh(r, post)),
+    )
+    if (langs.length > 0) result.set(post.id, langs)
+  }
+  return result
+}

@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import PostPageClient from './page-client'
 import { excerpt, getLocalizedPost } from '@/lib/posts'
 import { getT } from '@/lib/i18n/server'
-import { HTML_LANG, OG_LOCALE } from '@/lib/i18n/config'
+import { HTML_LANG, OG_LOCALE, localePath } from '@/lib/i18n/config'
+import { pageAlternates } from '@/lib/i18n/alternates'
 
 // 글 수정이 바로 보이도록 요청마다 DB에서 읽는다
 export const dynamic = 'force-dynamic'
@@ -27,8 +28,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: t('post.metaFallbackTitle'), robots: { index: false, follow: false }, alternates: feed }
   }
 
-  const { post } = localized
-  const postUrl = `${baseUrl}/posts/${id}`
+  const { post, notice, translatedLangs } = localized
+  const koPath = `/posts/${id}`
+  // 번역을 보여 주는 주소만 자기 자신이 정본이다. 번역이 없어 한국어를 보여 주는 /en/... 는 한국어 주소를 정본으로 하고 색인에서 뺀다.
+  const canonicalLocale = notice === 'translated' ? locale : 'ko'
+  const postUrl = `${baseUrl}${localePath(canonicalLocale, koPath)}`
   const description = excerpt(post.content, 160) || siteTitle
   const ogImage = firstImage(post.content) || `${baseUrl}/api/og/${id}`
 
@@ -51,7 +55,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }],
     },
     twitter: { card: 'summary_large_image', title: post.title, description, images: [ogImage] },
-    alternates: { canonical: postUrl, ...feed },
+    // hreflang 은 한국어 + 최신 번역이 있는 언어만
+    alternates: pageAlternates(koPath, canonicalLocale, ['ko', ...translatedLangs]),
+    ...(notice === 'missing' && { robots: { index: false, follow: true } }),
   }
 }
 
@@ -70,7 +76,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     datePublished: post.createdAt,
     dateModified: post.updatedAt,
     author: { '@type': 'Person', name: post.author.name },
-    mainEntityOfPage: `${baseUrl}/posts/${id}`,
+    mainEntityOfPage: `${baseUrl}${localePath(notice === 'translated' ? locale : 'ko', `/posts/${id}`)}`,
   }
 
   return (

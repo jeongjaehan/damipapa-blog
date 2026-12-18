@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { isSupportedLang, isFresh, chunkMarkdown, translateMarkdown, restoreCodeBlocks, LANGS, type TranslateChunk } from '../lib/translate'
 import { localePath, stripLocale, localeFromPathname, switchLocalePath } from '../lib/i18n/config'
+import { languageAlternates } from '../lib/i18n/alternates'
 
 assert.equal(isSupportedLang('en'), true)
 assert.equal(isSupportedLang('zh'), true)
@@ -49,6 +50,13 @@ for (const href of ['https://example.com/x', 'http://a.b', '//cdn.x/y', '#top', 
 assert.equal(switchLocalePath('ja', '/en/posts/1?token=x'), '/ja/posts/1?token=x')
 assert.equal(switchLocalePath('ko', '/en/posts/1'), '/posts/1')
 assert.equal(switchLocalePath('en', '/admin'), '/admin')
+
+// hreflang: x-default 는 항상 한국어, 번역이 없는 언어는 넣지 않는다
+assert.deepEqual(languageAlternates('/posts/9'), {
+  ko: '/posts/9', en: '/en/posts/9', ja: '/ja/posts/9', 'zh-Hans': '/zh/posts/9', 'x-default': '/posts/9',
+})
+assert.deepEqual(languageAlternates('/posts/9', ['ko', 'ja']), { ko: '/posts/9', ja: '/ja/posts/9', 'x-default': '/posts/9' })
+assert.deepEqual(languageAlternates('/', ['ko', 'en']), { ko: '/', en: '/en', 'x-default': '/' })
 
 async function main() {
   // ── 마크다운 분할·번역 ──

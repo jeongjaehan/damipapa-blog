@@ -8,6 +8,9 @@ Allow: /sitemap.xml
 
 # Disallow private/admin areas
 Disallow: /search
+Disallow: /en/search
+Disallow: /ja/search
+Disallow: /zh/search
 Disallow: /admin
 Disallow: /auth
 Disallow: /api
