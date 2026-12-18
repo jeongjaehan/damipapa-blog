@@ -16,6 +16,11 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
 }
 
+/** 쿼리 파라미터 등 신뢰할 수 없는 값을 언어로. 알 수 없으면 ko. */
+export function localeFromParam(value: unknown): Locale {
+  return isLocale(value) ? value : DEFAULT_LOCALE
+}
+
 export function isTargetLocale(value: unknown): value is TargetLocale {
   return isLocale(value) && value !== DEFAULT_LOCALE
 }

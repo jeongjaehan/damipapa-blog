@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { localeFromParam } from '@/lib/i18n/config'
+import { localizeTitles } from '@/lib/post-translations'
 
 export async function GET(request: Request) {
   try {
@@ -7,6 +9,7 @@ export async function GET(request: Request) {
     const keyword = searchParams.get('keyword') || ''
     const page = parseInt(searchParams.get('page') || '0')
     const size = parseInt(searchParams.get('size') || '10')
+    const locale = localeFromParam(searchParams.get('lang'))
 
     const skip = page * size
     const take = size
@@ -30,7 +33,7 @@ export async function GET(request: Request) {
       prisma.post.count({ where }),
     ])
 
-    const content = posts.map((post) => ({
+    const content = (await localizeTitles(posts, locale)).map((post) => ({
       id: post.id,
       title: post.title,
       tags: post.tags ? JSON.parse(post.tags) : [],

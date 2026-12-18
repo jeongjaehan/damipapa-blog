@@ -38,8 +38,23 @@ model Post {
   updatedAt   DateTime       @updatedAt @map("updated_at")
   postViews   PostView[]
   reactions   PostReaction[]
+  translations PostTranslation[]
 
   @@map("posts")
+}
+
+// AI 번역 결과. (postId, lang) 당 한 건. sourceUpdatedAt 이 글의 updatedAt 과 같을 때만 최신으로 본다.
+model PostTranslation {
+  postId          Int      @map("post_id")
+  lang            String   @db.VarChar(5)
+  title           String   @db.VarChar(400)
+  content         String   @db.LongText
+  sourceUpdatedAt DateTime @map("source_updated_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, lang])
+  @@map("post_translations")
 }
 
 model PostView {

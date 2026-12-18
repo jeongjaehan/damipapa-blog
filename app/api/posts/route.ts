@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { verifyToken } from '@/lib/auth'
+import { localeFromParam } from '@/lib/i18n/config'
+import { localizeTitles } from '@/lib/post-translations'
+import { translatePostInBackground } from '@/lib/translate-post'
 
 export async function GET(request: Request) {
   try {
@@ -10,6 +13,7 @@ export async function GET(request: Request) {
     const tag = searchParams.get('tag')
     const date = searchParams.get('date') // YYYY-MM-DD (KST)
     const sortBy = searchParams.get('sortBy') || 'recent'
+    const locale = localeFromParam(searchParams.get('lang'))
 
     const skip = page * size
     const take = size
@@ -64,7 +68,7 @@ export async function GET(request: Request) {
       prisma.post.count({ where }),
     ])
 
-    const content = posts.map((post) => ({
+    const content = (await localizeTitles(posts, locale)).map((post) => ({
       id: post.id,
       title: post.title,
       tags: post.tags ? JSON.parse(post.tags) : [],
@@ -148,6 +152,9 @@ export async function POST(request: Request) {
         }
       },
     })
+
+    // 번역은 응답과 무관하게 뒤에서 돈다. 공개 글이 아니면 아무것도 하지 않는다.
+    translatePostInBackground(post.id)
 
     return NextResponse.json({
       id: post.id,

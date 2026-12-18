@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { verifyToken } from '@/lib/auth'
+import { localeFromParam } from '@/lib/i18n/config'
+import { localizeTitles } from '@/lib/post-translations'
 
 // GET /api/categories/[slug] - 특정 카테고리 및 하위 글 조회
 export async function GET(
@@ -12,6 +14,7 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '0')
     const size = parseInt(searchParams.get('size') || '10')
+    const locale = localeFromParam(searchParams.get('lang'))
 
     // 관리자 인증 확인
     const authHeader = request.headers.get('authorization')
@@ -46,7 +49,7 @@ export async function GET(
         }),
       ])
 
-      const postSummaries = posts.map((post) => ({
+      const postSummaries = (await localizeTitles(posts, locale)).map((post) => ({
         id: post.id,
         title: post.title,
         tags: post.tags ? JSON.parse(post.tags) : [],
@@ -140,7 +143,7 @@ export async function GET(
       }),
     ])
 
-    const postSummaries = posts.map((post) => ({
+    const postSummaries = (await localizeTitles(posts, locale)).map((post) => ({
       id: post.id,
       title: post.title,
       tags: post.tags ? JSON.parse(post.tags) : [],

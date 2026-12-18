@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { verifyToken, getClientIp } from '@/lib/auth'
+import { translatePostInBackground } from '@/lib/translate-post'
 
 export async function GET(
   request: Request,
@@ -161,6 +162,9 @@ export async function PUT(
         }
       },
     })
+
+    // 번역은 응답과 무관하게 뒤에서 돈다. 비공개로 바뀐 글이면 아무것도 하지 않는다.
+    translatePostInBackground(post.id)
 
     return NextResponse.json({
       id: post.id,
