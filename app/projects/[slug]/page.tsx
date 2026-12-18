@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   }
 
   return {
-    title: `${t('proj.detailTitle', { title: project.title })} | ${t('site.title')}`,
+    title: t('proj.detailTitle', { title: project.title }), // 사이트 이름은 layout의 title.template이 붙인다
     description: project.description,
     keywords: t('proj.detailKeywords', { title: project.title, category: project.category, stack: project.tech_stack.join(', ') }),
     openGraph: {

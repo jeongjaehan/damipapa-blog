@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogDescription = t('career.ogDescription', { name, bio })
 
   return {
-    title: `${title} | ${t('site.title')}`,
+    title, // 사이트 이름은 layout의 title.template이 붙인다
     description: t('career.metaDescription', { name, bio }),
     keywords: t('career.metaKeywords', { name, bio }),
     openGraph: {

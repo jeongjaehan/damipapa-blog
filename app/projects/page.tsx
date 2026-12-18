@@ -8,7 +8,7 @@ import { OG_LOCALE } from '@/lib/i18n/config'
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getT()
   return {
-    title: `${t('proj.title')} | ${t('site.title')}`,
+    title: t('proj.title'), // 사이트 이름은 layout의 title.template이 붙인다
     description: t('proj.intro'),
     keywords: t('proj.keywords'),
     openGraph: {
