@@ -38,7 +38,7 @@ export default function CareerPage() {
 
   if (!data) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-8">
+      <div className="py-8">
         <div className="border border-border p-6 text-center text-muted-foreground">
           <p>{t('career.loadFail')}</p>
         </div>
@@ -47,7 +47,7 @@ export default function CareerPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-10">
+    <div>
       <h1 className="text-2xl">{t('career.title')}</h1>
 
       {/* Admin button */}

@@ -333,7 +333,7 @@ export default function InspirationBoard({
   const formOpen = open || editing !== null
 
   return (
-    <div className="px-4 py-8">
+    <div>
       <h1 className="text-2xl">{t('insp.title')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('insp.intro')}</p>
 

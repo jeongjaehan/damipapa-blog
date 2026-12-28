@@ -136,7 +136,7 @@ export default async function RootLayout({
           </Suspense>
           <div className="min-h-screen flex flex-col bg-background">
             <Header />
-            <main className="flex-grow mx-auto w-full max-w-content px-5 py-10 bg-background">
+            <main className="flex-grow mx-auto w-full max-w-content px-5 pb-10 bg-background">
               {children}
             </main>
             <Footer />
