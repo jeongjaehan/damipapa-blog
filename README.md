@@ -96,9 +96,7 @@ app/
 ├── api/              # API Routes
 ├── admin/            # 관리자 페이지
 ├── posts/[id]/       # 포스트 상세
-├── projects/         # 프로젝트 쇼케이스
-├── career/           # 프로필 페이지
-└── game/             # 미니 게임
+└── career/           # 프로필 페이지
 components/           # React 컴포넌트
 ├── ui/               # shadcn/ui
 ├── layout/           # Header, Footer
@@ -114,8 +112,6 @@ prisma/               # DB 스키마
 - `/` - 홈 (포스트 목록)
 - `/posts/[id]` - 포스트 상세
 - `/career` - 프로필 (경력 타임라인)
-- `/projects` - 사이드 프로젝트
-- `/game/tetris` - 테트리스
 - `/admin` - 관리자 대시보드 (로고 5번 클릭 후)
 
 ## 🔍 SEO

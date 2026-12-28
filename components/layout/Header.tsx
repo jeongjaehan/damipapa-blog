@@ -11,7 +11,6 @@ import { useRef, useState } from 'react'
 const NAV = [
   { href: '/', label: 'nav.home' },
   { href: '/career', label: 'nav.profile' },
-  { href: '/projects', label: 'nav.playground' },
   { href: '/inspirations', label: 'nav.inspirations' },
   { href: '/search', label: 'nav.search' },
 ] as const

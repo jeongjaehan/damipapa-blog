@@ -35,6 +35,16 @@ const nextConfig = {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api',
   },
   
+  // 지운 놀이터(프로젝트·게임) 주소는 홈으로. 리다이렉트는 미들웨어보다 먼저 돈다.
+  // /ko/... 는 미들웨어가 접두사를 떼고 다시 보내므로 여기서는 en|ja|zh 만 따로 처리한다.
+  async redirects() {
+    const gone = ['projects', 'game', 'games']
+    return gone.flatMap((seg) => [
+      { source: `/${seg}/:path*`, destination: '/', permanent: true },
+      { source: `/:locale(en|ja|zh)/${seg}/:path*`, destination: '/:locale', permanent: true },
+    ])
+  },
+
   // 환경별 이미지 최적화 설정
   images: {
     minimumCacheTTL: 60,

@@ -55,11 +55,3 @@ export function formatReadingTime(t: T, minutes: number): string {
   }
   return t('read.minutes', { minutes })
 }
-
-const PROJECT_STATUSES = ['planning', 'in-progress', 'completed', 'launched', 'paused'] as const
-type ProjectStatus = (typeof PROJECT_STATUSES)[number]
-
-export function statusLabel(t: T, status: string): string {
-  const known = (PROJECT_STATUSES as readonly string[]).includes(status)
-  return known ? t(`status.${status as ProjectStatus}`) : t('status.unknown')
-}
