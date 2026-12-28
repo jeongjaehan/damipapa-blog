@@ -99,7 +99,6 @@ export const ja: Messages = {
   'career.metaKeywords': '{name}, プロフィール, 開発者, {bio}, 経歴, 履歴書',
   'career.ogDescription': '{bio} {name}の開発経歴とプロジェクト経験をご覧ください。',
 
-  'insp.title': 'インスピレーション',
   'insp.intro': '最近見たり読んだりしたものの中から、心に長く残ったものを集めています。',
   'insp.headline': '最近は{tags}に関するものを一番よく見ていて、一番よく訪れる場所は{source}です。',
   'insp.headlineNoSource': '最近は{tags}に関するものを一番よく見ています。',

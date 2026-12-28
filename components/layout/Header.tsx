@@ -9,7 +9,6 @@ import { useRef, useState } from 'react'
 
 const NAV = [
   { href: '/career', label: 'nav.profile' },
-  { href: '/inspirations', label: 'nav.inspirations' },
 ] as const
 
 export default function Header() {

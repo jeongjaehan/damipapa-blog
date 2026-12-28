@@ -334,8 +334,7 @@ export default function InspirationBoard({
 
   return (
     <div>
-      <h1 className="text-2xl">{t('insp.title')}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t('insp.intro')}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t('insp.intro')}</p>
 
       {isAdmin && (
         <div className="mt-4 text-sm">

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import LocaleLink from '@/components/common/LocaleLink'
+import HomeTabs from '@/components/layout/HomeTabs'
 import { getPublicPostList } from '@/lib/posts'
 import { getT } from '@/lib/i18n/server'
 import { formatDay } from '@/lib/i18n/format'
@@ -25,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           {t('home.tagFilterTitle')} #{tag} · <LocaleLink href="/">{t('common.backHome')}</LocaleLink>
         </p>
       )}
-      <h1 className="text-[28px] leading-tight">{t('home.posts')}</h1>
+      <HomeTabs active="posts" />
       {posts.length === 0 ? (
         <p className="mt-6 text-muted-foreground">{t('home.noResults')}</p>
       ) : (

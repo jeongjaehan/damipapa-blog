@@ -99,7 +99,6 @@ export const zh: Messages = {
   'career.metaKeywords': '{name}, 个人简介, 开发者, {bio}, 履历, 简历',
   'career.ogDescription': '{bio} {name} 的开发履历与项目经验。',
 
-  'insp.title': '灵感',
   'insp.intro': '收集最近看过、读过的东西里,让我印象最深的那些。',
   'insp.headline': '最近我看得最多的是关于{tags}的内容,最常去的地方是{source}。',
   'insp.headlineNoSource': '最近我看得最多的是关于{tags}的内容。',

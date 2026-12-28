@@ -99,7 +99,6 @@ export const en: Messages = {
   'career.metaKeywords': '{name}, profile, developer, {bio}, career, resume',
   'career.ogDescription': '{bio} - the career and project experience of {name}.',
 
-  'insp.title': 'Inspirations',
   'insp.intro': 'A collection of the things I have watched and read lately that stayed with me.',
   'insp.headline': 'Lately I have been looking at things about {tags} the most, and the place I visit most often is {source}.',
   'insp.headlineNoSource': 'Lately I have been looking at things about {tags} the most.',

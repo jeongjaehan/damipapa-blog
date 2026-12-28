@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { prisma } from '@/lib/db'
 import InspirationBoard from '@/components/inspirations/InspirationBoard'
+import HomeTabs from '@/components/layout/HomeTabs'
 import { InspirationView, parseTags, summarize, youtubeId } from '@/lib/inspiration'
 import { getT } from '@/lib/i18n/server'
 import { OG_LOCALE, localePath } from '@/lib/i18n/config'
@@ -50,5 +51,10 @@ export default async function InspirationsPage({
   const items = tag ? all.filter((i) => i.tags.includes(tag)) : all
   const knownTags = [...new Set(all.flatMap((i) => i.tags))].sort()
 
-  return <InspirationBoard items={items} summary={summary} tag={tag} knownTags={knownTags} />
+  return (
+    <>
+      <HomeTabs active="inspirations" />
+      <InspirationBoard items={items} summary={summary} tag={tag} knownTags={knownTags} />
+    </>
+  )
 }

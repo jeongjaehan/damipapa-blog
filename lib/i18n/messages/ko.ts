@@ -110,7 +110,6 @@ export const ko = {
   // 놀이터(프로젝트)
 
   // 영감
-  'insp.title': '영감',
   'insp.intro': '요즘 보고 읽은 것 가운데 오래 남은 것들을 모아 둡니다.',
   'insp.headline': '요즘 저는 {tags}에 관한 것을 가장 많이 보고, 가장 자주 찾는 곳은 {source}입니다.',
   'insp.headlineNoSource': '요즘 저는 {tags}에 관한 것을 가장 많이 봅니다.',
