@@ -25,7 +25,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           {t('home.tagFilterTitle')} #{tag} · <LocaleLink href="/">{t('common.backHome')}</LocaleLink>
         </p>
       )}
-      <h2>{t('home.posts')}</h2>
+      <h2 className="text-[28px] leading-tight">{t('home.posts')}</h2>
       {posts.length === 0 ? (
         <p className="mt-6 text-muted-foreground">{t('home.noResults')}</p>
       ) : (

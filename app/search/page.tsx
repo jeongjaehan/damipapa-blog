@@ -52,7 +52,7 @@ function SearchContent() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold mb-8">{t('search.title')}</h1>
+      <h1 className="text-2xl mb-8">{t('search.title')}</h1>
 
       <form onSubmit={handleSubmit} className="mb-8">
         <div className="flex gap-2">

@@ -48,7 +48,7 @@ export default function CareerPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-10">
-      <h1 className="text-2xl font-bold">{t('career.title')}</h1>
+      <h1 className="text-2xl">{t('career.title')}</h1>
 
       {/* Admin button */}
       {isAdmin && (

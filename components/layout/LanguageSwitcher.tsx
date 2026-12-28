@@ -21,7 +21,7 @@ function Links({ search }: { search: string }) {
             lang={HTML_LANG[code]}
             hrefLang={HTML_LANG[code]}
             aria-current={code === locale ? 'true' : undefined}
-            className={code === locale ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-link'}
+            className={code === locale ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground'}
           >
             {LOCALE_LABEL[code]}
           </a>

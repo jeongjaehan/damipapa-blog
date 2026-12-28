@@ -60,7 +60,7 @@ function CareerCard({ career, index, viewMode }: {
         aria-expanded={expanded}
         className="w-full text-left"
       >
-        <h3 className="text-lg font-bold text-foreground">
+        <h3 className="text-lg text-foreground">
           {career.title}
           {isCurrent && <span className="ml-2 text-sm font-normal text-muted-foreground">{t('career.current')}</span>}
           <span aria-hidden="true" className="ml-2 text-sm font-normal text-muted-foreground">{expanded ? '−' : '+'}</span>
@@ -99,7 +99,7 @@ export default function CareerTimeline({ profile, careers }: CareerTimelineProps
             />
           )}
           <div>
-            <h2 className="text-2xl font-bold text-foreground">
+            <h2 className="text-2xl text-foreground">
               {profile.name}
             </h2>
             <p className="text-base text-muted-foreground">

@@ -4,32 +4,32 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    /* borischerny.com 팔레트. bg #fdfdfd, text #111, muted #828282, subtle #666, link #2a7ae2, visited #1756a9, border #e8e8e8 */
+    --background: 0 0% 99.2%;
+    --foreground: 0 0% 6.7%;
+    --card: 0 0% 99.2%;
+    --card-foreground: 0 0% 6.7%;
+    --popover: 0 0% 99.2%;
+    --popover-foreground: 0 0% 6.7%;
     --primary: 222 93% 35%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 94%;
     --secondary-foreground: 0 0% 20%;
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
+    --muted-foreground: 0 0% 51%;
+    --subtle: 0 0% 40%;
     --accent: 0 0% 92%;
     --accent-foreground: 0 0% 20%;
     --destructive: 0 60% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 87%;
+    --border: 0 0% 91%;
     --input: 0 0% 87%;
     --ring: 0 0% 40%;
     --radius: 0rem;
     --warm-highlight: 0 0% 96%;
 
-    --link: 222 93% 35%;
-    --link-visited: 271 68% 32%;
-
-    /* 잔디 - 회색조 (Light: 짙을수록 활동 많음) */
+    --link: 214 76% 52.5%;
+    --link-visited: 214 76% 37.6%;
   }
 
   .dark {
@@ -56,8 +56,6 @@
 
     --link: 212 90% 70%;
     --link-visited: 280 55% 75%;
-
-    /* 잔디 - 회색조 (Dark: 밝을수록 활동 많음) */
   }
 }
 
@@ -67,16 +65,25 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
-    font-size: 1.05rem;
-    line-height: 1.9;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    font-size: 16px;
+    line-height: 1.5;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 400;
   }
   a {
     color: hsl(var(--link));
+    text-decoration: none;
   }
   a:visited {
     color: hsl(var(--link-visited));
+  }
+  /* hover 규칙은 visited 뒤에 둔다. 같은 명시도라 뒤에 오는 쪽이 이긴다 */
+  a:hover {
+    color: hsl(var(--foreground));
+    text-decoration: underline;
   }
 }
 
@@ -160,11 +167,6 @@
   }
   
   @media (max-width: 640px) {
-    .prose {
-      font-size: 0.875rem !important;
-      line-height: 1.5 !important;
-    }
-    
     .prose h1 {
       font-size: 1.5rem !important;
       line-height: 1.3 !important;
@@ -253,29 +255,23 @@ select:disabled {
 /* Markdown styles */
 .markdown {
   color: hsl(var(--foreground));
-  font-size: 1.05rem;
-  line-height: 1.9;
 }
 
 .markdown h1 {
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 400;
   margin: 2.5rem 0 1rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid hsl(var(--border));
 }
 
 .markdown h2 {
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 400;
   margin: 2.2rem 0 0.9rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid hsl(var(--border));
 }
 
 .markdown h3 {
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 400;
   margin: 1.8rem 0 0.7rem;
 }
 
@@ -299,15 +295,6 @@ select:disabled {
 
 .markdown li {
   margin: 0.4rem 0;
-}
-
-.markdown a {
-  color: hsl(var(--link));
-  text-decoration: underline;
-}
-
-.markdown a:visited {
-  color: hsl(var(--link-visited));
 }
 
 .markdown blockquote {

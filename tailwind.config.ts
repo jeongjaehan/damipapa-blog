@@ -36,6 +36,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
+        subtle: "hsl(var(--subtle))",
         link: "hsl(var(--link))",
         "link-visited": "hsl(var(--link-visited))",
         secondary: {
@@ -73,13 +74,13 @@ const config: Config = {
         'warm-lg': 'none',
       },
       fontFamily: {
-        sans: ['var(--font-serif)', 'Georgia', 'Times New Roman', 'serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'Times New Roman', 'serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', "'Segoe UI'", 'Roboto', 'Helvetica', 'Arial', 'sans-serif', "'Apple Color Emoji'", "'Segoe UI Emoji'"],
+        // 글 본문용 읽기 서체. 한글은 글리프 단위로 시스템 한글 폰트로 넘어간다.
+        serif: ['Palatino', "'Palatino Linotype'", 'Georgia', 'Times', "'Times New Roman'", 'serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       maxWidth: {
-        content: '720px',
-        reading: '680px',
+        content: '800px',
       },
       typography: {
         DEFAULT: {

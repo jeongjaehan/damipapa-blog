@@ -47,7 +47,7 @@ export default function TagsPage() {
   if (!tags.length) {
     return (
       <div className="max-w-4xl mx-auto text-center space-y-6">
-        <h1 className="text-2xl font-bold text-foreground">{t('tags.title')}</h1>
+        <h1 className="text-2xl text-foreground">{t('tags.title')}</h1>
         <p className="text-muted-foreground">{t('tags.empty')}</p>
       </div>
     )
@@ -56,7 +56,7 @@ export default function TagsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-12">
       <div className="text-center space-y-4">
-        <h1 className="text-2xl font-bold text-foreground">{t('tags.title')}</h1>
+        <h1 className="text-2xl text-foreground">{t('tags.title')}</h1>
         <p className="text-muted-foreground">
           {t('tags.intro')}
         </p>
@@ -66,7 +66,7 @@ export default function TagsPage() {
 
       <div className="grid gap-6">
         <section className="border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-foreground">{t('tags.top5')}</h2>
+          <h2 className="text-lg text-foreground">{t('tags.top5')}</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             {topTags.map((tag, index) => (
               <li key={tag.name} className="flex items-center justify-between">
@@ -82,7 +82,7 @@ export default function TagsPage() {
         </section>
 
         <section className="border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-foreground">{t('tags.insights')}</h2>
+          <h2 className="text-lg text-foreground">{t('tags.insights')}</h2>
           <dl className="mt-4 space-y-3 text-sm text-muted-foreground">
             <div className="flex items-center justify-between">
               <dt className="text-muted-foreground">{t('tags.distinct')}</dt>
@@ -104,7 +104,7 @@ export default function TagsPage() {
         </section>
 
         <section className="border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-foreground">{t('tags.tipsTitle')}</h2>
+          <h2 className="text-lg text-foreground">{t('tags.tipsTitle')}</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             <li>{t('tags.tip1')}</li>
             <li>{t('tags.tip2')}</li>

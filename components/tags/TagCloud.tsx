@@ -23,7 +23,7 @@ export default function TagCloud({ tags, className }: TagCloudProps) {
           <LocaleLink
             href={`/?tag=${tag.name}`}
             className={cn(
-              'text-foreground underline visited:text-link-visited hover:text-link',
+              'text-foreground visited:text-foreground',
               tag.level >= 4 && 'font-bold'
             )}
           >

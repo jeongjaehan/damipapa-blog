@@ -43,8 +43,6 @@ export default function PostPageClient({
   if (!post) return <Loading />
 
   return (
-    <div className="max-w-reading mx-auto">
-      <PostDetail post={post} notice={initialPost ? notice : undefined} />
-    </div>
+    <PostDetail post={post} notice={initialPost ? notice : undefined} />
   )
 }

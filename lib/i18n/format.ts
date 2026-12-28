@@ -2,7 +2,6 @@ import { format } from 'date-fns'
 import { enUS, ja, ko, zhCN } from 'date-fns/locale'
 import type { Locale as DateFnsLocale } from 'date-fns'
 import { INTL_TAG, type Locale } from './config'
-import type { T } from './t'
 
 const DATE_FNS: Record<Locale, DateFnsLocale> = { ko, en: enUS, ja, zh: zhCN }
 
@@ -45,14 +44,4 @@ export function formatYearMonth(locale: Locale, year: number, month: number): st
 
 export function formatNumber(locale: Locale, n: number): string {
   return n.toLocaleString(INTL_TAG[locale])
-}
-
-export function formatReadingTime(t: T, minutes: number): string {
-  if (minutes < 1) return t('read.lessThanMin')
-  if (minutes >= 60) {
-    const hours = Math.floor(minutes / 60)
-    const rest = minutes % 60
-    return rest === 0 ? t('read.hours', { hours }) : t('read.hoursMinutes', { hours, minutes: rest })
-  }
-  return t('read.minutes', { minutes })
 }

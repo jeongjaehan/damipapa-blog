@@ -10,13 +10,12 @@ import { deletePost } from '@/services/api'
 import LocaleLink from '@/components/common/LocaleLink'
 import { useLocale, useT } from '@/lib/i18n/client'
 import { HTML_LANG, localePath } from '@/lib/i18n/config'
-import { formatFullDate, formatNumber, formatReadingTime } from '@/lib/i18n/format'
+import { formatDay, formatFullDate } from '@/lib/i18n/format'
 import { Button } from '@/components/ui/button'
 import OptimizedImage from '@/components/common/OptimizedImage'
 import MermaidDiagram from '@/components/post/MermaidDiagram'
 import PostReactions from './PostReactions'
 import PostShare from './PostShare'
-import { calculateReadingTime } from '@/utils/readingTime'
 
 interface PostDetailProps {
   // 서버가 현재 언어에 맞춰 고른 글. translated 면 제목·본문이 번역문, missing 이면 번역이 없어 한국어 원문이다.
@@ -68,9 +67,6 @@ export default function PostDetail({ post, notice }: PostDetailProps) {
   const locale = useLocale()
   const { title, content } = post
 
-  // 읽기 시간 계산
-  const readingTime = calculateReadingTime(content)
-
   const handleDelete = async () => {
     if (!confirm(`"${post.title}" 포스트를 삭제하시겠습니까?`)) {
       return
@@ -88,28 +84,17 @@ export default function PostDetail({ post, notice }: PostDetailProps) {
 
   return (
     <article lang={notice === 'translated' ? HTML_LANG[locale] : 'ko'}>
-      <header className="border-b border-border pb-6">
-        <h1 className="text-2xl font-bold leading-snug">
+      <header>
+        <h1 className="text-[32px] leading-tight">
           {title}
         </h1>
 
-        <p className="mt-3 text-sm text-muted-foreground">
-          {post.author.name}
-          <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-          {formatFullDate(locale, post.createdAt)}
-          <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-          {t('common.viewCount', { count: formatNumber(locale, post.viewCount) })}
-          <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-          {formatReadingTime(t, readingTime)}
+        <p className="mt-3 text-subtle">
+          {formatDay(locale, post.createdAt)}
           {post.category && (
             <>
               <span aria-hidden="true" className="mx-1.5 text-border">·</span>
-              <LocaleLink
-                href={`/categories/${post.category.slug}`}
-                className="text-muted-foreground underline visited:text-muted-foreground hover:text-link"
-              >
-                {post.category.name}
-              </LocaleLink>
+              <LocaleLink href={`/categories/${post.category.slug}`}>{post.category.name}</LocaleLink>
             </>
           )}
         </p>
@@ -129,7 +114,7 @@ export default function PostDetail({ post, notice }: PostDetailProps) {
               <LocaleLink
                 key={tag}
                 href={`/?tag=${tag}`}
-                className="mr-2 underline text-muted-foreground visited:text-link-visited hover:text-link"
+                className="mr-2"
               >
                 #{tag}
               </LocaleLink>
@@ -154,7 +139,7 @@ export default function PostDetail({ post, notice }: PostDetailProps) {
       </header>
 
       <div className="py-8">
-        <div className="markdown prose prose-lg">
+        <div className="markdown prose prose-lg font-serif text-[18px] leading-7">
             <ReactMarkdown 
               remarkPlugins={[remarkGfm]}
               components={{

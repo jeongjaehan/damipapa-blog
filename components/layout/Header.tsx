@@ -41,10 +41,10 @@ export default function Header() {
     lastClickTimeRef.current = now
   }
 
-  const link = 'text-muted-foreground visited:text-muted-foreground hover:text-foreground'
+  const link = 'text-subtle visited:text-subtle hover:text-foreground'
 
   return (
-    <header className="mx-auto my-8 flex w-full max-w-content flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-4">
+    <header className="mx-auto my-8 flex w-full max-w-content flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-5">
       <LocaleLink
         href="/"
         onClick={handleLogoClick}
@@ -72,9 +72,9 @@ export default function Header() {
                 </Link>
               </>
             ) : (
-              <span className="text-muted-foreground">{user?.name}</span>
+              <span className="text-subtle">{user?.name}</span>
             )}
-            <button type="button" onClick={logout} className="text-muted-foreground hover:text-foreground">
+            <button type="button" onClick={logout} className="text-subtle hover:text-foreground">
               {t('header.logout')}
             </button>
           </>

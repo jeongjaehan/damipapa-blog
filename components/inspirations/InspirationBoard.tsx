@@ -11,7 +11,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { InspirationSummary, InspirationView, youtubeId } from '@/lib/inspiration'
 
 const field = 'w-full border border-border bg-background px-2 py-1 text-sm'
-const textBtn = 'text-foreground underline underline-offset-4 hover:text-link disabled:opacity-50'
+const textBtn = 'text-foreground underline-offset-4 hover:underline disabled:opacity-50'
 const label = 'mt-4 block text-sm font-semibold'
 const mark = { backgroundImage: 'linear-gradient(transparent 58%, #ffe45c 58%)' }
 const TINTS = ['#eef1f6', '#f4efe4', '#eef4ee', '#f6eeee', '#f1eef6']
@@ -94,7 +94,7 @@ function Row({
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="break-words font-semibold text-foreground underline underline-offset-[3px] visited:text-link-visited hover:text-link"
+          className="break-words text-foreground visited:text-foreground"
         >
           {item.title}
         </a>
@@ -229,7 +229,7 @@ function Form({
         <div className="mt-3 grid grid-cols-1 gap-3 bg-muted p-3 text-sm min-[601px]:grid-cols-[176px_1fr]">
           <Thumb src={previewThumb} title={d.title} source={d.source} tint={TINTS[0]} key={previewThumb ?? 'none'} />
           <div>
-            <div className="font-semibold underline underline-offset-[3px]">{d.title}</div>
+            <div>{d.title}</div>
             <div className="text-[13px] text-muted-foreground">
               {yt ? '영상' : '글'} <Sep /> {d.source}
             </div>
@@ -320,7 +320,7 @@ export default function InspirationBoard({
   const { tags, sources, video, text, total } = summary
   const top = tags.slice(0, 2).map(([t]) => t)
   const maxTag = tags[0]?.[1] ?? 1
-  const link = 'underline underline-offset-[5px] decoration-1 hover:text-link'
+  const link = 'text-foreground visited:text-foreground'
 
   const months: { key: string; items: InspirationView[] }[] = []
   for (const it of items) {
@@ -334,7 +334,7 @@ export default function InspirationBoard({
 
   return (
     <div className="px-4 py-8">
-      <h1 className="text-2xl font-bold">{t('insp.title')}</h1>
+      <h1 className="text-2xl">{t('insp.title')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('insp.intro')}</p>
 
       {isAdmin && (
@@ -375,7 +375,7 @@ export default function InspirationBoard({
       {total > 0 && (
         <section className="mt-7 grid grid-cols-1 gap-6 border-y border-border py-5 min-[601px]:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <h3 className="mb-2 text-sm font-semibold">{t('insp.topics')}</h3>
+            <h3 className="mb-2 text-sm">{t('insp.topics')}</h3>
             {tags.slice(0, 6).map(([name, n]) => (
               <div key={name} className="grid grid-cols-[6.2em_1fr_1.4em] items-center gap-2 text-[13px] leading-[1.9]">
                 <LocaleLink href={tagHref(name)} className="truncate hover:text-link">{name}</LocaleLink>
@@ -385,7 +385,7 @@ export default function InspirationBoard({
             ))}
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">{t('insp.sources')}</h3>
+            <h3 className="mb-2 text-sm">{t('insp.sources')}</h3>
             <ol className="m-0 list-none p-0 text-[13px]">
               {sources.slice(0, 4).map(([name, n]) => (
                 <li key={name} className="flex justify-between gap-2 leading-[1.9]">
@@ -396,7 +396,7 @@ export default function InspirationBoard({
             </ol>
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">{t('insp.videoAndText')}</h3>
+            <h3 className="mb-2 text-sm">{t('insp.videoAndText')}</h3>
             <div className="mb-1.5 flex h-[9px]">
               <span className="bg-foreground" style={{ width: `${(video / total) * 100}%` }} />
               <span className="bg-[#bdbdbd]" style={{ width: `${(text / total) * 100}%` }} />
@@ -420,7 +420,7 @@ export default function InspirationBoard({
       ) : (
         months.map((m) => (
           <section key={m.key}>
-            <h2 className="mb-1 mt-9 border-b border-border pb-0.5 text-[15px] font-bold">
+            <h2 className="mb-1 mt-9 border-b border-border pb-0.5 text-[15px]">
               {formatYearMonth(locale, Number(m.key.slice(0, 4)), Number(m.key.slice(5)))}
             </h2>
             {m.items.map((item) => (

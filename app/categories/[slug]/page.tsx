@@ -129,7 +129,7 @@ export default function CategoryPage() {
       <div className="flex flex-col items-center justify-center py-20">
         <div className="border border-destructive p-4 text-center">
           <p className="mb-2 text-sm font-bold text-destructive">{t('common.private')}</p>
-          <h1 className="text-2xl font-bold text-destructive mb-2">
+          <h1 className="text-2xl text-destructive mb-2">
             {error}
           </h1>
           <p className="text-destructive/80 mb-6">
@@ -189,7 +189,7 @@ export default function CategoryPage() {
           {/* 카테고리 헤더 */}
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-2xl font-bold text-foreground">
+              <h1 className="text-2xl text-foreground">
                 {categoryName}
               </h1>
             </div>

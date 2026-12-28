@@ -19,10 +19,10 @@ export default function PostCard({ post }: PostCardProps) {
         {format(new Date(post.createdAt), 'yyyy.MM.dd')}
       </p>
 
-      <h2 className="mt-1 text-lg font-bold leading-snug">
+      <h2 className="mt-1 text-lg leading-snug">
         <LocaleLink
           href={`/posts/${post.id}`}
-          className="text-foreground underline visited:text-link-visited hover:text-link"
+          className="text-foreground visited:text-foreground"
         >
           {post.title}
         </LocaleLink>
@@ -35,7 +35,7 @@ export default function PostCard({ post }: PostCardProps) {
               <LocaleLink
                 key={tag}
                 href={`/?tag=${tag}`}
-                className="mr-2 underline text-muted-foreground visited:text-link-visited hover:text-link"
+                className="mr-2"
               >
                 #{tag}
               </LocaleLink>

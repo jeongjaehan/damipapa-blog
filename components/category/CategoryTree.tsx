@@ -96,7 +96,7 @@ export default function CategoryTree({
 
   return (
     <div>
-      <h3 className="border-b border-border pb-1 text-sm font-bold">{t('cat.title')}</h3>
+      <h3 className="border-b border-border pb-1 text-sm">{t('cat.title')}</h3>
 
       <div className="mt-2">
         {categories.length > 0 ? (

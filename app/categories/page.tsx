@@ -41,7 +41,7 @@ export default function CategoriesPage() {
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-2xl font-bold text-foreground">{t('cat.title')}</h1>
+          <h1 className="text-2xl text-foreground">{t('cat.title')}</h1>
         </div>
         <p className="text-muted-foreground">
           {t('cat.pageIntro', { count: totalPosts })}

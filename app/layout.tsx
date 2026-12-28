@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Noto_Serif_KR } from 'next/font/google'
 import Script from 'next/script'
 import { Suspense } from 'react'
 import './globals.css'
@@ -10,13 +9,6 @@ import Analytics from '@/components/common/Analytics'
 import Loading from '@/components/common/Loading'
 import { getT } from '@/lib/i18n/server'
 import { HTML_LANG, OG_LOCALE } from '@/lib/i18n/config'
-
-const serif = Noto_Serif_KR({
-  weight: ['400', '700'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-serif',
-})
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
 
@@ -117,7 +109,7 @@ export default async function RootLayout({
 
   return (
     <html lang={HTML_LANG[locale]}>
-      <body className={serif.variable}>
+      <body>
         {/* Google Analytics 4 */}
         {gaMeasurementId && gaMeasurementId !== 'your_ga_id' && (
           <>
@@ -144,7 +136,7 @@ export default async function RootLayout({
           </Suspense>
           <div className="min-h-screen flex flex-col bg-background">
             <Header />
-            <main className="flex-grow mx-auto w-full max-w-content px-4 py-10 bg-background">
+            <main className="flex-grow mx-auto w-full max-w-content px-5 py-10 bg-background">
               {children}
             </main>
             <Footer />
