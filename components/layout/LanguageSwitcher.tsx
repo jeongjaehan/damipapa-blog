@@ -11,7 +11,7 @@ function Links({ search }: { search: string }) {
   const pathname = usePathname() ?? '/'
 
   return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground" translate="no" aria-label={t('header.language')}>
+    <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground" translate="no" aria-label={t('header.language')}>
       {LOCALES.map((code: Locale, i) => (
         <span key={code} className="flex items-center gap-x-2">
           {i > 0 && <span aria-hidden="true" className="text-border">|</span>}

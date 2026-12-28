@@ -9,8 +9,6 @@ export const zh: Messages = {
   'nav.home': '首页',
   'nav.profile': '个人简介',
   'nav.inspirations': '灵感',
-  'nav.search': '搜索',
-  'nav.tags': '标签',
   'header.logout': '退出登录',
   'footer.rss': 'RSS 订阅',
   'header.language': '语言',

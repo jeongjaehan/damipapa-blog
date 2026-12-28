@@ -9,8 +9,6 @@ export const ja: Messages = {
   'nav.home': 'ホーム',
   'nav.profile': 'プロフィール',
   'nav.inspirations': 'インスピレーション',
-  'nav.search': '検索',
-  'nav.tags': 'タグ',
   'header.logout': 'ログアウト',
   'footer.rss': 'RSSで購読',
   'header.language': '言語',

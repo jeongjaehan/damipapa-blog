@@ -9,8 +9,6 @@ export const en: Messages = {
   'nav.home': 'Home',
   'nav.profile': 'Profile',
   'nav.inspirations': 'Inspirations',
-  'nav.search': 'Search',
-  'nav.tags': 'Tags',
   'header.logout': 'Log out',
   'footer.rss': 'Subscribe via RSS',
   'header.language': 'Language',

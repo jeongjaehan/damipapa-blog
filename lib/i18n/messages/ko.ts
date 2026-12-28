@@ -10,8 +10,6 @@ export const ko = {
   'nav.home': '홈',
   'nav.profile': '프로필',
   'nav.inspirations': '영감',
-  'nav.search': '검색',
-  'nav.tags': '태그',
   'header.logout': '로그아웃',
   'footer.rss': 'RSS 구독',
   'header.language': '언어',

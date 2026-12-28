@@ -3,21 +3,14 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import LocaleLink from '@/components/common/LocaleLink'
-import LanguageSwitcher from './LanguageSwitcher'
 import { useT } from '@/lib/i18n/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useRef, useState } from 'react'
 
 const NAV = [
-  { href: '/', label: 'nav.home' },
   { href: '/career', label: 'nav.profile' },
   { href: '/inspirations', label: 'nav.inspirations' },
-  { href: '/search', label: 'nav.search' },
 ] as const
-
-function Sep() {
-  return <span aria-hidden="true" className="text-border">|</span>
-}
 
 export default function Header() {
   const router = useRouter()
@@ -48,76 +41,45 @@ export default function Header() {
     lastClickTimeRef.current = now
   }
 
+  const link = 'text-muted-foreground visited:text-muted-foreground hover:text-foreground'
+
   return (
-    <header className="w-full border-b border-border">
-      <div className="mx-auto w-full max-w-content px-4 pt-8 pb-3">
-        <LocaleLink
-          href="/"
-          onClick={handleLogoClick}
-          className="select-none text-2xl font-bold text-foreground visited:text-foreground hover:text-link"
-        >
-          {t('site.title')}
-        </LocaleLink>
+    <header className="mx-auto my-8 flex w-full max-w-content flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-4">
+      <LocaleLink
+        href="/"
+        onClick={handleLogoClick}
+        className="select-none text-2xl text-foreground visited:text-foreground"
+      >
+        {t('site.title')}
+      </LocaleLink>
 
-        <nav className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          {NAV.map((item, i) => (
-            <span key={item.href} className="flex items-center gap-x-2">
-              {i > 0 && <Sep />}
-              <LocaleLink
-                href={item.href}
-                className="text-foreground visited:text-foreground hover:text-link"
-              >
-                {t(item.label)}
-              </LocaleLink>
-            </span>
-          ))}
+      <nav className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+        {NAV.map((item) => (
+          <LocaleLink key={item.href} href={item.href} className={link}>
+            {t(item.label)}
+          </LocaleLink>
+        ))}
 
-          <Sep />
-          <a
-            href="https://github.com/jeongjaehan/damipapa-blog"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground visited:text-foreground hover:text-link"
-          >
-            GitHub
-          </a>
-
-          {isAuthenticated && (
-            <>
-              <Sep />
-              {isAdmin ? (
-                <>
-                  <Link
-                    href="/admin/posts/new"
-                    className="text-foreground visited:text-foreground hover:text-link"
-                  >
-                    글쓰기
-                  </Link>
-                  <Sep />
-                  <Link
-                    href="/admin"
-                    className="text-foreground visited:text-foreground hover:text-link"
-                  >
-                    관리자
-                  </Link>
-                </>
-              ) : (
-                <span className="text-muted-foreground">{user?.name}</span>
-              )}
-              <Sep />
-              <button
-                type="button"
-                onClick={logout}
-                className="text-foreground hover:text-link"
-              >
-                {t('header.logout')}
-              </button>
-            </>
-          )}
-        </nav>
-
-        <LanguageSwitcher />
-      </div>
+        {isAuthenticated && (
+          <>
+            {isAdmin ? (
+              <>
+                <Link href="/admin/posts/new" className={link}>
+                  글쓰기
+                </Link>
+                <Link href="/admin" className={link}>
+                  관리자
+                </Link>
+              </>
+            ) : (
+              <span className="text-muted-foreground">{user?.name}</span>
+            )}
+            <button type="button" onClick={logout} className="text-muted-foreground hover:text-foreground">
+              {t('header.logout')}
+            </button>
+          </>
+        )}
+      </nav>
     </header>
   )
 }
