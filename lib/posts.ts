@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db'
 import { publicPostWhere } from '@/lib/post-filter'
 import { freshTranslationLangs, getFreshTranslation, localizeTitles } from '@/lib/post-translations'
 import { DEFAULT_LOCALE, type Locale, type TargetLocale } from '@/lib/i18n/config'
-import type { BlogDashboardData, CategoryTree, CategoryWithChildren, PostDetail } from '@/types'
+import type { CategoryTree, CategoryWithChildren, PostDetail } from '@/types'
 
 // 공개 글만 반환한다. 비공개 글(토큰·관리자 접근)은 null을 돌려 기존 클라이언트 흐름에 맡긴다.
 // cache: generateMetadata와 페이지 본문이 한 요청에서 쿼리 한 번을 나눠 쓴다.
@@ -87,48 +87,21 @@ export function excerpt(content: string, length: number): string {
     .substring(0, length)
 }
 
-export async function getDashboardData(isAdmin: boolean, locale: Locale = DEFAULT_LOCALE): Promise<BlogDashboardData> {
-  const where = isAdmin ? {} : await publicPostWhere()
-  const todayStart = new Date()
-  todayStart.setHours(0, 0, 0, 0)
-  const include = {
-    author: { select: { name: true } },
-    category: { select: { id: true, name: true, slug: true } },
-  }
+export interface PostListItem {
+  id: number
+  title: string
+  createdAt: Date
+}
 
-  const [totalPosts, totalViewsData, recentPosts, popularPosts, todayVisitors, totalVisitors] = await Promise.all([
-    prisma.post.count({ where }),
-    prisma.post.aggregate({ where, _sum: { viewCount: true } }),
-    prisma.post.findMany({ where, include, orderBy: { createdAt: 'desc' }, take: 5 }),
-    prisma.post.findMany({ where, include, orderBy: { viewCount: 'desc' }, take: 5 }),
-    prisma.postView.findMany({ where: { viewedAt: { gte: todayStart } }, select: { ipAddress: true }, distinct: ['ipAddress'] }),
-    prisma.postView.findMany({ select: { ipAddress: true }, distinct: ['ipAddress'] }),
-  ])
-
-  const formatPosts = async (posts: typeof recentPosts) =>
-    (await localizeTitles(posts, locale)).map((post) => ({
-      id: post.id,
-      title: post.title,
-      tags: post.tags ? JSON.parse(post.tags) : [],
-      authorName: post.author.name,
-      createdAt: post.createdAt.toISOString(),
-      updatedAt: post.updatedAt.toISOString(),
-      viewCount: post.viewCount,
-      commentCount: 0,
-      isPrivate: post.isPrivate,
-      categoryId: post.category?.id ?? null,
-      categoryName: post.category?.name ?? null,
-      categorySlug: post.category?.slug ?? null,
-    }))
-
-  return {
-    totalPosts,
-    totalViews: totalViewsData._sum.viewCount ?? 0,
-    todayVisitors: todayVisitors.length,
-    totalVisitors: totalVisitors.length,
-    recentPosts: await formatPosts(recentPosts),
-    popularPosts: await formatPosts(popularPosts),
-  }
+// 홈 목록. 공개 글 전부를 최신순으로, 제목은 요청 언어로.
+// ponytail: 페이지네이션 없음. 글이 수백 편까지는 한 번에 내려도 충분하고, 그 이상이면 나눈다.
+export async function getPublicPostList(locale: Locale, tag?: string): Promise<PostListItem[]> {
+  const rows = await prisma.post.findMany({
+    where: { ...(await publicPostWhere()), ...(tag ? { tags: { contains: tag } } : {}) },
+    select: { id: true, title: true, createdAt: true, updatedAt: true },
+    orderBy: { createdAt: 'desc' },
+  })
+  return (await localizeTitles(rows, locale)).map(({ id, title, createdAt }) => ({ id, title, createdAt }))
 }
 
 export async function getCategoryTreeData(includePrivate: boolean): Promise<CategoryTree> {

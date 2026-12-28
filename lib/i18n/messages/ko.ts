@@ -13,6 +13,7 @@ export const ko = {
   'nav.search': '검색',
   'nav.tags': '태그',
   'header.logout': '로그아웃',
+  'footer.rss': 'RSS 구독',
   'header.language': '언어',
 
   // 공통
@@ -25,45 +26,9 @@ export const ko = {
   'common.private': '[비공개]',
 
   // 홈
-  'home.dateFilterTitle': '날짜별 글 모음',
+  'home.posts': '글',
   'home.tagFilterTitle': '태그 검색 결과',
-  'home.noPostsOnDate': '{date}에 작성된 공개 글이 없어요',
   'home.noResults': '검색 결과가 없어요',
-  'home.popular': '인기 글',
-  'home.heatmapTitle': '포스팅 잔디',
-  'home.heatmapSubtitle': '글을 쓴 날만큼 잔디가 자라요',
-
-  // 대시보드
-  'dash.posts': '글 {count}편',
-  'dash.today': '오늘 {count}명',
-  'dash.total': '누적 {count}명',
-  'dash.empty': '아직 작성된 글이 없습니다.',
-  'dash.more': '더보기 »',
-
-  // 포스팅 잔디
-  'heatmap.aria': '포스팅 활동 잔디',
-  'heatmap.legendAria': '잔디 색상 범례',
-  'heatmap.less': '적음',
-  'heatmap.more': '많음',
-  'heatmap.level0': '작성 없음',
-  'heatmap.level1': '1편',
-  'heatmap.level2': '2편',
-  'heatmap.level3': '3편',
-  'heatmap.level4': '4편 이상',
-  'heatmap.levelAria': '{hint} 작성한 날',
-  'heatmap.yearSelect': '연도 선택',
-  'heatmap.loadError': '데이터를 불러오지 못했어요',
-  'heatmap.emptyTitle': '여기 잔디는 글과 함께 자라요',
-  'heatmap.emptySub': '첫 글을 작성하면 이 영역이 채워져요',
-  'heatmap.yearEmpty': '{year}년엔 잔디가 비어있어요',
-  'heatmap.summaryPosts': '{year}년에 작성한 글 {count}편',
-  'heatmap.summaryDays': '활동일 {count}일',
-  'heatmap.summaryStreak': '최장 연속 {count}일',
-  'heatmap.tipNone': '{date} · 작성 없음',
-  'heatmap.tipCount': '{date} · 포스트 {count}편',
-  'heatmap.ariaFuture': '{date} (예정)',
-  'heatmap.ariaNone': '{date}, 작성 없음',
-  'heatmap.ariaCount': '{date}, 포스트 {count}편 작성',
 
   // 글
   'post.edited': '(수정됨: {date})',

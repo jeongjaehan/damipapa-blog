@@ -1,4 +1,4 @@
-import { format, formatDistanceToNow } from 'date-fns'
+import { format } from 'date-fns'
 import { enUS, ja, ko, zhCN } from 'date-fns/locale'
 import type { Locale as DateFnsLocale } from 'date-fns'
 import { INTL_TAG, type Locale } from './config'
@@ -11,6 +11,11 @@ const FULL_DATE_PATTERN: Record<Locale, string> = {
   en: 'MMM d, yyyy HH:mm',
   ja: 'yyyy年M月d日 HH:mm',
   zh: 'yyyy年M月d日 HH:mm',
+}
+
+/** 시간 없이 날짜만. 목록과 글 머리에 쓴다. */
+export function formatDay(locale: Locale, date: Date | string): string {
+  return format(new Date(date), FULL_DATE_PATTERN[locale].replace(' HH:mm', ''), { locale: DATE_FNS[locale] })
 }
 
 export function formatFullDate(locale: Locale, iso: string): string {
@@ -40,10 +45,6 @@ export function formatYearMonth(locale: Locale, year: number, month: number): st
 
 export function formatNumber(locale: Locale, n: number): string {
   return n.toLocaleString(INTL_TAG[locale])
-}
-
-export function formatAgo(locale: Locale, iso: string): string {
-  return formatDistanceToNow(new Date(iso), { addSuffix: true, locale: DATE_FNS[locale] })
 }
 
 export function formatReadingTime(t: T, minutes: number): string {

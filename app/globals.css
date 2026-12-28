@@ -30,11 +30,6 @@
     --link-visited: 271 68% 32%;
 
     /* 잔디 - 회색조 (Light: 짙을수록 활동 많음) */
-    --heatmap-l0: 0 0% 93%;
-    --heatmap-l1: 0 0% 78%;
-    --heatmap-l2: 0 0% 60%;
-    --heatmap-l3: 0 0% 38%;
-    --heatmap-l4: 0 0% 15%;
   }
 
   .dark {
@@ -63,11 +58,6 @@
     --link-visited: 280 55% 75%;
 
     /* 잔디 - 회색조 (Dark: 밝을수록 활동 많음) */
-    --heatmap-l0: 0 0% 18%;
-    --heatmap-l1: 0 0% 32%;
-    --heatmap-l2: 0 0% 48%;
-    --heatmap-l3: 0 0% 66%;
-    --heatmap-l4: 0 0% 85%;
   }
 }
 
@@ -579,25 +569,6 @@ select:disabled {
 .ProseMirror .hljs-selector-pseudo,
 .ProseMirror .hljs-link {
   color: #ec4899;
-}
-
-/* 포스팅 잔디(Heatmap) 모바일 가로 스크롤 - 우측 fade mask */
-@media (max-width: 767px) {
-  .heatmap-scroll {
-    -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
-    mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
-  }
-}
-
-.heatmap-scroll::-webkit-scrollbar {
-  height: 6px;
-}
-.heatmap-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.heatmap-scroll::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 3px;
 }
 
 /* PDF 생성시 불필요한 요소 숨기기 */
