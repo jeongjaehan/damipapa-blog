@@ -111,15 +111,6 @@ export const ko = {
 
   // 영감
   'insp.intro': '요즘 보고 읽은 것 가운데 오래 남은 것들을 모아 둡니다.',
-  'insp.headline': '요즘 저는 {tags}에 관한 것을 가장 많이 보고, 가장 자주 찾는 곳은 {source}입니다.',
-  'insp.headlineNoSource': '요즘 저는 {tags}에 관한 것을 가장 많이 봅니다.',
-  'insp.listSeparator': ', ',
-  'insp.basis': '최근 석 달 동안 남긴 기록 {count}건으로 만든 문장입니다.',
-  'insp.topics': '주제',
-  'insp.sources': '자주 찾는 곳',
-  'insp.videoAndText': '영상과 글',
-  'insp.videoCount': '영상 {count}',
-  'insp.textCount': '글 {count}',
   'insp.kindVideo': '영상',
   'insp.kindText': '글',
   'insp.onlyTag': '{tag} 주제만 보는 중',

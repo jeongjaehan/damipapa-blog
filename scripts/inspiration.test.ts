@@ -1,6 +1,6 @@
 // 실행: npx tsx scripts/inspiration.test.ts
 import assert from 'node:assert/strict'
-import { parseInspirationInput, parseTags, sourceLabel, summarize, youtubeId } from '../lib/inspiration'
+import { parseInspirationInput, parseTags, sourceLabel, youtubeId } from '../lib/inspiration'
 import { isPublicAddress } from '../lib/inspiration-preview'
 
 const base = { url: 'https://a.com/x', title: ' 좋은 글 ', line: ' 한 줄 ' }
@@ -42,18 +42,6 @@ for (const u of [
   `https://youtube.com/embed/${id}`,
 ]) assert.equal(youtubeId(u), id, u)
 assert.equal(youtubeId('https://a.com/watch?v=' + id), null)
-
-const now = new Date('2026-11-28T00:00:00Z')
-const it = (createdAt: string, tags: string[], source: string, kind: '영상' | '글') => ({ createdAt, tags, source, kind })
-const s = summarize(
-  [
-    it('2026-11-20T00:00:00Z', ['AI', '육아'], 'x', '영상'),
-    it('2026-11-01T00:00:00Z', ['AI'], 'x', '글'),
-    it('2026-01-01T00:00:00Z', ['오래됨'], 'old', '글'),
-  ],
-  now
-)
-assert.deepEqual(s, { total: 2, tags: [['AI', 2], ['육아', 1]], sources: [['x', 2]], video: 1, text: 1 })
 
 assert.deepEqual(parseTags('["a"]'), ['a'])
 assert.deepEqual(parseTags('{oops'), [])

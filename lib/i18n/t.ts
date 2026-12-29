@@ -18,8 +18,6 @@ export function interpolate(template: string, vars?: Vars): string {
 export function createT(locale: Locale) {
   const dict = DICTIONARIES[locale]
   const t = (key: MessageKey, vars?: Vars): string => interpolate(dict[key], vars)
-  // 자리표시자에 문자열이 아니라 노드(링크, 굵은 글씨)를 넣을 때 쓰는 원문 접근
-  t.raw = (key: MessageKey): string => dict[key]
   return t
 }
 

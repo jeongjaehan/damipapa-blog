@@ -3,12 +3,11 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import LocaleLink from '@/components/common/LocaleLink'
-import { renderRich } from '@/lib/i18n/rich'
 import { useLocale, useT } from '@/lib/i18n/client'
 import { formatYearMonth } from '@/lib/i18n/format'
 import api from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
-import { InspirationSummary, InspirationView, youtubeId } from '@/lib/inspiration'
+import { InspirationView, youtubeId } from '@/lib/inspiration'
 
 const field = 'w-full border border-border bg-background px-2 py-1 text-sm'
 const textBtn = 'text-foreground underline-offset-4 hover:underline disabled:opacity-50'
@@ -284,12 +283,10 @@ function Form({
 
 export default function InspirationBoard({
   items,
-  summary,
   tag,
   knownTags,
 }: {
   items: InspirationView[]
-  summary: InspirationSummary
   tag: string | null
   knownTags: string[]
 }) {
@@ -316,11 +313,6 @@ export default function InspirationBoard({
       setBusy(false)
     }
   }
-
-  const { tags, sources, video, text, total } = summary
-  const top = tags.slice(0, 2).map(([t]) => t)
-  const maxTag = tags[0]?.[1] ?? 1
-  const link = 'text-foreground visited:text-foreground'
 
   const months: { key: string; items: InspirationView[] }[] = []
   for (const it of items) {
@@ -354,58 +346,6 @@ export default function InspirationBoard({
           )}
           {error && <p className="mt-2 text-red-600">{error}</p>}
         </div>
-      )}
-
-      {top.length > 0 && (
-        <>
-          <p className="mt-6 text-[1.55rem] font-bold leading-[1.7] tracking-[-0.01em] max-[600px]:text-[1.3rem]">
-            {renderRich(t.raw(sources[0] ? 'insp.headline' : 'insp.headlineNoSource'), {
-              tags: top.flatMap((name, i) => [
-                i > 0 ? t('insp.listSeparator') : null,
-                <LocaleLink key={name} href={tagHref(name)} className={link}>{name}</LocaleLink>,
-              ]),
-              source: sources[0]?.[0],
-            })}
-          </p>
-          <p className="mt-2 text-[13px] text-muted-foreground">{t('insp.basis', { count: total })}</p>
-        </>
-      )}
-
-      {total > 0 && (
-        <section className="mt-7 grid grid-cols-1 gap-6 border-y border-border py-5 min-[601px]:grid-cols-[1.2fr_1fr_1fr]">
-          <div>
-            <h3 className="mb-2 text-sm">{t('insp.topics')}</h3>
-            {tags.slice(0, 6).map(([name, n]) => (
-              <div key={name} className="grid grid-cols-[6.2em_1fr_1.4em] items-center gap-2 text-[13px] leading-[1.9]">
-                <LocaleLink href={tagHref(name)} className="truncate hover:text-link">{name}</LocaleLink>
-                <span className="h-[9px] bg-foreground" style={{ width: `${(n / maxTag) * 100}%` }} />
-                <span className="text-right text-muted-foreground">{n}</span>
-              </div>
-            ))}
-          </div>
-          <div>
-            <h3 className="mb-2 text-sm">{t('insp.sources')}</h3>
-            <ol className="m-0 list-none p-0 text-[13px]">
-              {sources.slice(0, 4).map(([name, n]) => (
-                <li key={name} className="flex justify-between gap-2 leading-[1.9]">
-                  <span className="truncate">{name}</span>
-                  <small className="text-muted-foreground">{n}</small>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <h3 className="mb-2 text-sm">{t('insp.videoAndText')}</h3>
-            <div className="mb-1.5 flex h-[9px]">
-              <span className="bg-foreground" style={{ width: `${(video / total) * 100}%` }} />
-              <span className="bg-[#bdbdbd]" style={{ width: `${(text / total) * 100}%` }} />
-            </div>
-            <div className="flex justify-between text-[13px]">
-              <span>{t('insp.videoCount', { count: video })}</span>
-              <span>{t('insp.textCount', { count: text })}</span>
-            </div>
-          </div>
-        </section>
       )}
 
       {tag && (

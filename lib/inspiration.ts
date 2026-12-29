@@ -23,14 +23,6 @@ export interface InspirationView {
   thumb: string | null
 }
 
-export interface InspirationSummary {
-  total: number
-  tags: [string, number][]
-  sources: [string, number][]
-  video: number
-  text: number
-}
-
 type ParseResult = { ok: true; data: InspirationInput } | { ok: false; message: string }
 
 const fail = (message: string): ParseResult => ({ ok: false, message })
@@ -123,29 +115,4 @@ export function parseTags(raw: string | null): string[] {
   } catch {
     return []
   }
-}
-
-const ranked = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1])
-const bump = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) ?? 0) + 1)
-
-const DAY = 86_400_000
-
-export function summarize(
-  items: Pick<InspirationView, 'tags' | 'source' | 'kind' | 'createdAt'>[],
-  now: Date
-): InspirationSummary {
-  const tags = new Map<string, number>()
-  const sources = new Map<string, number>()
-  let video = 0
-  let text = 0
-  let total = 0
-  for (const it of items) {
-    if (now.getTime() - new Date(it.createdAt).getTime() > 90 * DAY) continue
-    total++
-    it.tags.forEach((t) => bump(tags, t))
-    if (it.source) bump(sources, it.source)
-    if (it.kind === '영상') video++
-    else text++
-  }
-  return { total, tags: ranked(tags), sources: ranked(sources), video, text }
 }
